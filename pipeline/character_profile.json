@@ -1,0 +1,40 @@
+{
+ "version": 1,
+ "about": "What every new character needs to act in any scene. gestures.py draws the gestures, stage.py plays them, feelings.py moves the face, scene.py pairs the two.",
+ "style": "Keep exactly the same head, face, hair, outfit, colors, proportions, thick dark outlines and flat cartoon style as the reference. Full body, standing, facing the viewer, plain white background. Two arms, two hands, five fingers on each hand, natural elbows.",
+ "gestures": {
+  "idle": {"say": "both arms are relaxed and the hands are loosely clasped together low in front of the waist, holding nothing."},
+  "ready": {"say": "both arms are relaxed at the sides, elbows a little bent, both empty hands open and resting beside the hips, no bag, no clipboard, no mug, holding nothing.", "for": "a character whose usual resting picture holds something: how they rest in a shot with a gesture that needs both hands"},
+  "explain": {"say": "one arm hangs relaxed and the other arm is bent with an open palm facing up beside the waist, explaining, holding nothing."},
+  "headhold": {"say": "both hands clutch the sides of the head in panic, palms pressed on the hair above the ears, both elbows pointing out wide to the sides at shoulder height, holding nothing.", "head": "face"},
+  "cheeks": {"say": "both hands are held on the cheeks in shock, palms on the jaw, each whole hand in front of the face with short fingers and rounded fingertips fully drawn with thick dark outlines, fingertips resting beside the eyes, forearms in front of the chest and elbows down, holding nothing. The mouth is not covered.", "head": "face"},
+  "plead": {"say": "both arms are bent with the forearms reaching out to the sides at waist height and both open palms facing up, begging for help, holding nothing."},
+  "crossed": {"say": "both arms are folded across the chest, crossed arms, one hand tucked under the opposite arm, holding nothing."},
+  "slump": {"say": "the shoulders are slumped and both arms hang limp straight down at the sides with loose open hands, holding nothing."},
+  "cheer": {"say": "both arms are raised up high in a joyful cheer, elbows bent, both hands closed in happy fists held up beside the top of the head, far out to the left and right of the hair, not touching the head, holding nothing.", "head": "face"},
+  "fists": {"say": "angry: both arms are held stiffly down at the sides, a little away from the body, and both hands are closed into tight round fists, all the fingers curled in, no open fingers, holding nothing."},
+  "chin": {"say": "thinking: one arm is bent and that hand, loosely closed, is held just under the chin, below the mouth; the other arm hangs relaxed straight down at the side with an open empty hand. Holding nothing.", "head": "face"},
+  "neck": {"say": "one arm is raised with a sharply bent elbow pointing out to the side at ear height, and that hand reaches behind the head and disappears behind the hair, scratching the back of the head shyly; the other arm hangs straight down at the side with an open empty hand. Only two arms and two hands. Holding nothing.", "head": "face"},
+  "talk": {"say": "both elbows are bent close to the waist and both forearms open out to the sides, one open hand to the left of the chest and one open hand to the right of the chest, clearly outside the body at chest height, below the hair, palms up and facing the viewer, talking with both hands. Only two arms and two hands. Holding nothing."}
+ },
+ "feelings": {
+  "happy": ["cheer", "heart", "clasp", "tada", "talk", "explain", "story"],
+  "excited": ["sparkle", "cheer", "tada", "clasp", "talk"],
+  "worried": ["heart", "plead", "neck", "clasp", "cheeks"],
+  "scared": ["cheeks", "headhold", "heart", "fists"],
+  "hysterical": ["headhold", "cheeks", "sparkle", "plead"],
+  "sad": ["slump", "heart", "neck"],
+  "crying": ["cheeks", "slump", "heart", "headhold"],
+  "angry": ["crossed", "fists", "hips", "talk", "explain"],
+  "annoyed": ["crossed", "hips", "talk", "proud", "fists"],
+  "surprised": ["cheeks", "sparkle", "headhold", "shrug", "plead"],
+  "embarrassed": ["neck", "cheeks", "slump"],
+  "thoughtful": ["chin", "crossed", "neck", "quotes"]
+ },
+ "face": {
+  "where": "cast/family/talk_rig.json, in cutout.png pixels",
+  "needed": {"mouth": "middle x, y, width scale, height scale", "smile": "how far the drawn smile dips", "erase": "outline of the drawn mouth", "eyes": "each eye: middle, half width, half height, pupil middle, pupil size", "roi": "the part of the face that is redrawn", "pivot": "where the head turns on the neck"},
+  "for_feelings": {"brows": "an outline around each drawn eyebrow; without it the eyebrows stay still", "sweat": "where a drop of sweat starts, optional"}
+ },
+ "checks": ["two arms and two hands, no extra fingers", "hands do not cover the eyes or mouth", "same clothes and colours as the master drawing", "feet and skirt in the same place as idle", "no halo or gap at the edges", "the owner approves each one"]
+}

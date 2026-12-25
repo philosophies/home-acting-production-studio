@@ -1,0 +1,316 @@
+{
+ "1": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "Wan2_1-I2V-14B-480p_fp8_e4m3fn_scaled_KJ.safetensors",
+   "weight_dtype": "default"
+  }
+ },
+ "2": {
+  "class_type": "LoraLoaderModelOnly",
+  "inputs": {
+   "lora_name": "lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors",
+   "strength_model": 1.0,
+   "model": [
+    "1",
+    0
+   ]
+  }
+ },
+ "3": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+   "type": "wan",
+   "device": "default"
+  }
+ },
+ "4": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "text": "2D cartoon animation, flat colors, clean line art. A character is talking.",
+   "clip": [
+    "3",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "prompt"
+  }
+ },
+ "5": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "4",
+    0
+   ]
+  }
+ },
+ "6": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "Wan2_1_VAE_bf16.safetensors"
+  }
+ },
+ "7": {
+  "class_type": "ModelPatchLoader",
+  "inputs": {
+   "name": "wan2.1_infiniteTalk_multi_fp16.safetensors"
+  }
+ },
+ "8": {
+  "class_type": "AudioEncoderLoader",
+  "inputs": {
+   "audio_encoder_name": "wav2vec2-chinese-base_fp16.safetensors"
+  }
+ },
+ "9": {
+  "class_type": "LoadAudio",
+  "inputs": {
+   "audio": "vp_talk_a1.wav"
+  },
+  "_meta": {
+   "title": "talker audio"
+  }
+ },
+ "10": {
+  "class_type": "AudioEncoderEncode",
+  "inputs": {
+   "audio_encoder": [
+    "8",
+    0
+   ],
+   "audio": [
+    "9",
+    0
+   ]
+  }
+ },
+ "11": {
+  "class_type": "LoadAudio",
+  "inputs": {
+   "audio": "vp_talk_a2.wav"
+  },
+  "_meta": {
+   "title": "listener audio (silence)"
+  }
+ },
+ "12": {
+  "class_type": "AudioEncoderEncode",
+  "inputs": {
+   "audio_encoder": [
+    "8",
+    0
+   ],
+   "audio": [
+    "11",
+    0
+   ]
+  }
+ },
+ "13": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "vp_talk_start.png"
+  },
+  "_meta": {
+   "title": "start image"
+  }
+ },
+ "14": {
+  "class_type": "LoadImageMask",
+  "inputs": {
+   "image": "vp_talk_m1.png",
+   "channel": "red"
+  },
+  "_meta": {
+   "title": "talker mask"
+  }
+ },
+ "15": {
+  "class_type": "LoadImageMask",
+  "inputs": {
+   "image": "vp_talk_m2.png",
+   "channel": "red"
+  },
+  "_meta": {
+   "title": "listener mask"
+  }
+ },
+ "16": {
+  "class_type": "WanInfiniteTalkToVideo",
+  "inputs": {
+   "mode": "two_speakers",
+   "mode.audio_encoder_output_2": [
+    "12",
+    0
+   ],
+   "mode.mask_1": [
+    "14",
+    0
+   ],
+   "mode.mask_2": [
+    "15",
+    0
+   ],
+   "model": [
+    "2",
+    0
+   ],
+   "model_patch": [
+    "7",
+    0
+   ],
+   "positive": [
+    "4",
+    0
+   ],
+   "negative": [
+    "5",
+    0
+   ],
+   "vae": [
+    "6",
+    0
+   ],
+   "width": 480,
+   "height": 832,
+   "length": 81,
+   "audio_encoder_output_1": [
+    "10",
+    0
+   ],
+   "motion_frame_count": 9,
+   "audio_scale": 1.0,
+   "start_image": [
+    "13",
+    0
+   ],
+   "previous_frames": [
+    "18",
+    0
+   ]
+  }
+ },
+ "17": {
+  "class_type": "LoadVideo",
+  "inputs": {
+   "file": "vp_talk_prev.mp4"
+  },
+  "_meta": {
+   "title": "previous frames (removed for first chunk)"
+  }
+ },
+ "18": {
+  "class_type": "GetVideoComponents",
+  "inputs": {
+   "video": [
+    "17",
+    0
+   ]
+  }
+ },
+ "19": {
+  "class_type": "KSamplerSelect",
+  "inputs": {
+   "sampler_name": "euler"
+  }
+ },
+ "20": {
+  "class_type": "BasicScheduler",
+  "inputs": {
+   "scheduler": "normal",
+   "steps": 6,
+   "denoise": 1.0,
+   "model": [
+    "16",
+    0
+   ]
+  }
+ },
+ "21": {
+  "class_type": "CFGGuider",
+  "inputs": {
+   "cfg": 1.0,
+   "model": [
+    "16",
+    0
+   ],
+   "positive": [
+    "16",
+    1
+   ],
+   "negative": [
+    "16",
+    2
+   ]
+  }
+ },
+ "22": {
+  "class_type": "RandomNoise",
+  "inputs": {
+   "noise_seed": 42
+  }
+ },
+ "23": {
+  "class_type": "SamplerCustomAdvanced",
+  "inputs": {
+   "noise": [
+    "22",
+    0
+   ],
+   "guider": [
+    "21",
+    0
+   ],
+   "sampler": [
+    "19",
+    0
+   ],
+   "sigmas": [
+    "20",
+    0
+   ],
+   "latent_image": [
+    "16",
+    3
+   ]
+  }
+ },
+ "24": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "23",
+    0
+   ],
+   "vae": [
+    "6",
+    0
+   ]
+  }
+ },
+ "25": {
+  "class_type": "CreateVideo",
+  "inputs": {
+   "fps": 25,
+   "images": [
+    "24",
+    0
+   ]
+  }
+ },
+ "26": {
+  "class_type": "SaveVideo",
+  "inputs": {
+   "filename_prefix": "vp/animate/chunk",
+   "format": "auto",
+   "codec": "auto",
+   "video": [
+    "25",
+    0
+   ]
+  }
+ }
+}

@@ -1,0 +1,22 @@
+#! Controls that no start-to-end job in things.cjs uses and no other test calls by name: a pattern on “page name” | why that is all right.
+#! A new button that is in no job, no test and not here makes things.py fail. Give it a job first; a line here is for what a job can't judge.
+^\w+ a (Spring show|Park film|My projects|Academy|Robot at|← |Open this scene|Stories|Backgrounds|See the card|Open cartoon|Open the scene|Review jobs|Academy lessons|Switch project|Lantern keeper) | ways to a page: a job opens another one of the same kind, and same.cjs checks where each leads
+^learn (a|summary|input|textarea|select) | twelve modules and eight workshops made of the same few boxes: jobs do one module and one workshop to the end; the ticks are not kept, and the page says so
+^learn #evidence-\d+-\d+$ | the same box for each skill; the jobs write in module 3 and module 4
+^learn (#today-module|button (Keep it light|Do one focused task|Make something|Take a break|Focused)) | shows a suggestion and keeps nothing
+^(edit|learn) button Stop working on | the project bar: handoffs.cjs works inside and outside a project
+^scene (button Use this script in Cartoons|summary |input (KEEPER|GULL|Who am I|Where am I|What just happened|What’s in the way|Wants)|select $|button Preview voice|#micBtn$) | the reader's voices and the other boxes of Prep: known.cjs hears the voice it chose, a job keeps two of the boxes. Nobody judges the result of the sound check
+^take (#tkRecheck|summary |#slateFor$|#makeSlate$) | pressed and compared only: nobody judges the slate copy or a second check
+^cartoon (button (Go to shot|Make it$|Move shot|Move line|Move Gull|Swap |Take |\+$|Join with|▣My own)|summary (Script|Direct|Hear|View)) | the same storyboard as in the jobs “reshape” and “rework”, which move, copy, split, swap and delete; journeys.cjs joins
+^cartoon (#sbWriteKeep$|input Dad waves) | kept in the script or the shot like the boxes next to them, which jobs fill in
+^cartoon (button (✎Describe|Make the picture|Make its picture|Upload your picture|Shot 2: upload)|select Voice for) | needs the renderer or the voices, which a test Studio does not have: ryzen_checks.py and live.py look at the real ones
+^library (#ncHolds|#ncTalk|#ncPic|#nbFor|#nvFrom|button (Draw 3|Make 3|Paint again)|input Redraw|textarea ) | asks the renderer for something new, which a test Studio does not have: ryzen_checks.py looks at the real one
+^library (summary (Gull|Keeper|Change it)|select Usual voice|button Delete (Gull|Keeper)) | a character's own card: journeys.cjs changes the voice, a job deletes one
+^projects #workFilter$ | shows fewer rows and keeps nothing
+^project (#backToList$|button (Unlink|Link existing)) | a job links and opens; journeys.cjs unlinks
+^edit button (Markers|More|Move later|Remove clip|Close gaps|Overlay clip|Mute track|Preview source|Play saved edit|Dip to black|Reset color) | jobs move, slow, fade and silence clips; vlo_effects.cjs, test_vlo_layers.py and test_vlo_effects.py do and render the rest
+^edit (summary (Earlier edits|Crop|Markers)|input (Opacity|Zoom|Left or right|Up or down|Crop |Brightness|Contrast|Color strength)|select (Slow move|Look)) | test_vlo_effects.py renders each of these and looks at the picture
+^edit (#musicChoice|#listenMusic|#effectsChoice|#listenEffect)$ | the test Studio has no music of its own; test_vlo_layers.py renders with made-up music
+^edit a Download source for CapCut | the original file, as in the job “download it”
+^learn (#add-project|#print)$ | opens Projects, and the printer's own window
+^edit summary Transition$ | the fold around Dissolve: christmas.cjs opens it and compares the finished cut

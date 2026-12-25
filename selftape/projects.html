@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Projects · Home Acting &amp; Production Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:var(--text);font:16px/1.5 system-ui,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+header{border-bottom:1px solid var(--line);padding:10px 16px}nav{display:flex;flex-wrap:wrap;gap:4px 14px}nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 2px}
+nav a[aria-current="page"]{color:var(--text);font-weight:700;text-decoration:none;border-bottom:3px solid var(--accent)}
+a{color:var(--link)}main{max-width:980px;margin:auto;padding:16px 16px 40px}h1{font-size:clamp(1.8rem,5vw,2.6rem);margin:.2em 0}h2{font-size:1.2rem;margin:0 0 10px}h3{font-size:1rem;margin:14px 0 4px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px 0;min-width:0;overflow-wrap:anywhere}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.quiet{color:var(--muted)}p{margin:.45rem 0}
+button,input,select,textarea,.btn{font:inherit;border-radius:8px;border:1px solid var(--line);background:var(--field);color:var(--text);min-height:44px;padding:.45rem .8rem}
+.btn{display:inline-flex;align-items:center;text-decoration:none}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}
+button.primary{background:var(--accent);color:var(--c-accent-ink);font-weight:700;border-color:var(--accent)}button.danger{border-color:var(--warn);color:var(--warn)}
+label{display:block;font-weight:600;margin:12px 0 4px}label input,label select,label textarea{display:block;width:100%;margin-top:4px;font-weight:400}textarea{min-height:5.5em;resize:vertical}
+.list{display:grid;gap:10px}.project{display:block;text-decoration:none;color:var(--text)}.project:hover,.project:focus{border-color:var(--accent)}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:0 10px;font-size:.85rem;color:var(--muted)}.chip.archived{border-color:var(--warn);color:var(--warn)}
+.link{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:8px 0}.missing{color:var(--warn)}
+.pick{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:400;margin:0;border-top:1px solid var(--line)}.pick input{width:22px;height:22px;flex:none;margin:0}
+#status{min-height:1.5em}#status.problem{color:var(--warn)}pre.note{white-space:pre-wrap;font:inherit;margin:.2rem 0 .6rem}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#backToList{display:inline-flex;align-items:center;min-height:44px}
+#workLinks [hidden],#links [hidden]{display:none!important}/* Stage hub (UI review 7) */
+.stage{border-top:1px solid var(--line);padding:10px 0 6px}.stage h3{margin:0 0 4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.stage.next{border-left:4px solid var(--accent);padding-left:10px}.stage .chip.up{color:var(--c-accent-ink);background:var(--accent);border-color:var(--accent);font-weight:700}
+.stage>.link:first-of-type{border-top:0}
+#startEdit{padding-bottom:10px}.stage a.plain{display:inline-flex;align-items:center;min-height:44px;padding:0 8px 0 0}
+/* Undo a casting reservation */
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;max-width:34rem;width:calc(100% - 32px);padding:16px}
+dialog::backdrop{background:#000a}#uncastItems{margin:.3rem 0 .6rem;padding-left:1.3rem}
+</style><script id="vp-look">try{var d=document.documentElement,c=document.cookie,m=/(?:^|; )vp_look=(\w+)/.exec(c),f=/(?:^|; )vp_fx=(\w+)/.exec(c);d.dataset.look=m?m[1]:'prompt_book';d.dataset.fx=f?f[1]:'on'}catch(e){}</script><link rel="stylesheet" href="/studio.css"></head>
+<body class="b-book">
+<header><nav aria-label="Studio"><a href="/#home">Home</a><a href="/projects" aria-current="page">Projects</a><a href="/#scenes">Scenes</a><a href="/#takes">Takes</a><a href="/#make">Make</a><a href="/edit">Edit</a><a href="/#library">Library</a><a href="/academy">Academy</a></nav></header>
+<main class="b-two">
+<div class="pg">
+<h1 class="b-hero" id="pageTitle">Projects</h1>
+<p class="quiet">Optional. Keep the scenes, takes, cartoons and edits for one production together. Everything in the Studio still works without a project.</p>
+<p id="status" role="status" aria-live="polite">Loading projects…</p>
+
+<div id="listSide">
+ <div class="row"><button id="newProject" class="primary" type="button">New project</button><button id="showArchived" type="button" aria-pressed="false">Show archived</button></div>
+ <label>Show projects<select id="workFilter"><option value="">All projects</option><option value="solo">Solo</option><option value="friends">With friends</option><option value="casting">Casting</option><option value="legacy">Unclassified</option></select></label>
+ <p class="quiet">Filters organize your work. They do not grant access or hide files from another person using this device.</p>
+</div>
+<p class="pen" id="listPen">(one folder for each thing you make)</p>
+</div>
+<div class="pg">
+<section id="listView" hidden>
+ <div id="projects" class="list" aria-label="Projects"></div>
+ <section class="card" id="castingCard" hidden aria-labelledby="castingTitle"><h2 id="castingTitle">Reserved for casting</h2>
+  <p class="quiet">Scenes and takes linked to a Casting project stay reserved even after unlinking, so they are never used in cartoons, edits or creative projects. Undo a reservation only if it was a mistake.</p>
+  <div id="castingList"></div></section>
+</section>
+<dialog id="uncastDialog" aria-labelledby="uncastTitle">
+ <h2 id="uncastTitle">Undo this casting reservation?</h2>
+ <p>These can be used in creative projects, cartoons and Studio Edit again:</p><ul id="uncastItems"></ul>
+ <p class="quiet">Saved edits that use them show again in Studio Edit. A backup of the projects list is saved first, so this can be put back.</p>
+ <label class="pick"><input type="checkbox" id="uncastSure"> I understand these will no longer be kept apart for casting.</label>
+ <div class="row" style="margin-top:10px"><button id="uncastGo" class="danger" type="button" disabled>Undo reservation</button><button id="uncastCancel" type="button">Keep it reserved</button></div>
+ <p id="uncastMsg" role="status" aria-live="polite"></p>
+</dialog>
+
+<section id="detailView" hidden>
+ <p><a href="#" id="backToList">← All projects</a></p>
+ <article class="card" id="review"></article>
+ <section class="card" aria-labelledby="linksTitle"><h2 id="linksTitle">Stages</h2>
+  <p class="quiet">Linked items in the order a production goes. Each empty stage shows its next step; Studio pages open with this project shown at the top.</p><div id="links"></div>
+  <div class="row" style="margin-top:8px"><button id="openPicker" type="button">Link more items…</button></div>
+  <div id="picker" hidden><h3>Choose items to link</h3><label>Type<select id="pickKind"></select></label><div id="pickList" aria-label="Items you can link"></div>
+   <div class="row" style="margin-top:8px"><button id="linkChosen" class="primary" type="button" disabled>Link selected</button><button id="closePicker" type="button">Cancel</button></div></div></section>
+ <section class="card" aria-labelledby="actionsTitle"><h2 id="actionsTitle">More</h2>
+  <div class="row" id="workLinks"><a class="btn" href="/#home">Review jobs</a><a class="btn" href="/academy">Academy lessons</a></div></section>
+ <section class="card"><div class="row"><button id="editProject" type="button">Edit details</button><button id="archiveProject" type="button">Archive</button><button id="deleteProject" class="danger" type="button" hidden>Delete project</button></div>
+  <p class="quiet" id="archiveNote">Archiving hides a project from the main list. Nothing linked to it is changed or deleted.</p></section>
+</section>
+
+<section id="editView" class="card" hidden aria-labelledby="editTitle">
+ <h2 id="editTitle">Project details</h2>
+ <form id="editForm" novalidate>
+  <label>Project type<select id="workType"><option value="">Unclassified</option><option value="solo">Solo</option><option value="friends">With friends</option><option value="casting">Casting</option></select></label>
+  <p class="quiet">Choose once. With friends is for planning together, without invitations. Casting accepts scenes and takes only. Linking marks them for casting even after unlinking. This does not recall earlier edits or exports.</p>
+  <label>Working title<input id="f-title" maxlength="80" required autocomplete="off"></label>
+  <label>Status<select id="f-status"></select></label>
+  <label>Next step<input id="f-next" maxlength="200" autocomplete="off"></label>
+  <label>Logline and audience<textarea id="f-logline"></textarea></label>
+  <label>Scope, roles and equipment<textarea id="f-scope"></textarea></label>
+  <label>Script, shot list and sound plan<textarea id="f-shots"></textarea></label>
+  <label>Assets, rights and credits<textarea id="f-assets"></textarea></label>
+  <label>Edit, captions and review notes<textarea id="f-review"></textarea></label>
+  <label>Export location and sharing decision<textarea id="f-delivery"></textarea></label>
+  <label>Credits and sources (no real names needed)<textarea id="f-credits"></textarea></label>
+  <p id="editIssue" role="alert" class="missing"></p>
+  <div class="row"><button class="primary" type="submit" id="saveProject">Save project</button><button type="button" id="cancelEdit">Cancel</button></div>
+ </form>
+</section>
+</div>
+</main>
+<script>
+"use strict";
+// ---- Pure helpers (also exercised by tests/test_projects_page.cjs) ----
+const STATUS_LABELS={idea:'Idea',planning:'Planning',filming:'Filming',editing:'Editing',finished:'Finished'};
+const KIND_LABELS={scene:'Scenes',take:'Takes',make:'Cartoons',edit:'Edits',export:'Exports'};
+// Stage hub (UI review 7): linked items in production order; an empty stage offers its one next step.
+// Casting projects hold scenes and takes only, so they show the first two stages.
+const STAGES=[
+ {kinds:['scene'],title:'Script & rehearsal',empty:'Write or paste a scene, then rehearse it with the reader.',go:['Start a scene','/#scene/new']},
+ {kinds:['take'],title:'Takes',empty:'Record a take of a scene and send it to the Studio.',go:['Send a take','/#takes']},
+ {kinds:['make'],title:'Cartoons',empty:'Turn a script into a cartoon, or start a storyboard.',go:['Make a cartoon','/#make'],creative:true},
+ {kinds:['edit'],title:'Edits',empty:'Cut takes and cartoons together, with titles and sound.',go:['Open Studio Edit','/edit'],creative:true},
+ {kinds:['export'],title:'Finished videos',empty:'Export an edit in Studio Edit, then link the finished video here.',go:['Open Studio Edit','/edit'],creative:true}];
+function stagesFor(workspace){return STAGES.filter(s=>workspace!=='casting'||!s.creative)}
+// The first empty stage after the last one with something in it ("Up next"); none when every stage has items.
+function nextStage(stages,links){
+ let last=-1;stages.forEach((s,i)=>{if(links.some(l=>s.kinds.includes(l.kind)))last=i});
+ const i=stages.findIndex((s,j)=>j>last&&!links.some(l=>s.kinds.includes(l.kind)));
+ return i<0?null:stages[i];
+}
+const NOTE_FIELDS=['scope','shots','assets','review','delivery'];
+const NOTE_LABELS={scope:'Scope, roles and equipment',shots:'Script, shot list and sound plan',assets:'Assets, rights and credits',review:'Edit, captions and review notes',delivery:'Export location and sharing decision'};
+const PID=/^[a-f0-9]{32}$/;
+function blankRecord(){return {title:'',status:'idea',next:'',logline:'',notes:{scope:'',shots:'',assets:'',review:'',delivery:''},credits:'',links:[]}}
+function sameRecord(a,b){return JSON.stringify(a)===JSON.stringify(b)}
+function recordIssue(r){
+ const t=r.title.trim();
+ if(!t)return 'Give the project a working title.';
+ if(t.length>80)return 'Keep the title to 80 characters.';
+ if(r.next.length>200)return 'Keep the next step to 200 characters.';
+ const big=[r.logline,r.credits,...NOTE_FIELDS.map(k=>r.notes[k])].find(v=>v.length>4000);
+ return big!==undefined?'One of the notes is too long (4000 characters at most).':'';
+}
+function cleanRecord(r){return {...r,title:r.title.trim()}}
+// Studio page links carry ?project= so the project bar appears there (Phase 6.3).
+function withProject(href,pid){if(!pid)return href;const i=href.indexOf('#'),path=i<0?href:href.slice(0,i),hash=i<0?'':href.slice(i);return path+(path.includes('?')?'&':'?')+'project='+pid+hash}
+function linkHref(link,pid){
+ const enc=encodeURIComponent;
+ if(link.kind==='scene')return withProject('/#scene/'+enc(link.ref),pid);
+ if(link.kind==='take')return withProject('/#take/'+enc(link.ref),pid);
+ if(link.kind==='make')return withProject('/#project/'+enc(link.ref),pid);
+ if(link.kind==='edit')return withProject('/edit?edit='+enc(link.ref),pid);   // opens that edit, where she left off
+ const [e,x]=link.ref.split('/');return '/media/edits/'+enc(e)+'/exports/'+enc(x)+'.mp4';
+}
+// A new edit that starts with these takes and cartoons, in this order.
+function editWith(items,pid){return withProject('/edit?'+items.map(i=>i.kind+'='+encodeURIComponent(i.ref)).join('&'),pid)}
+// The project's takes and cartoons as Studio Edit sees them: usable ones, and why another isn't.
+function editChoices(links,assets){
+ return links.filter(l=>!l.missing&&['take','make'].includes(l.kind)).map(l=>({kind:l.kind,ref:l.ref,title:l.title||l.ref,
+  why:assets.some(a=>a[l.kind]===l.ref)?'':l.kind==='make'?'not finished yet':'not available for editing'}));
+}
+// Edits saved inside this project that nobody linked by hand.
+function ownEdits(edits,links,pid){return edits.filter(e=>e.plan?.projectId===pid&&!links.some(l=>l.kind==='edit'&&l.ref===e.id))}
+const MAX_CLIPS=12;   // one Studio edit holds this many
+function linkAction(kind){return {scene:'Open scene',take:'Open take',make:'Open cartoon',edit:'Open edit',export:'Watch'}[kind]}
+// Turn the Studio's own list APIs into choices for one kind of link.
+function choicesFor(kind,lists){
+ if(kind==='scene')return (lists.scenes||[]).map(s=>({ref:s.id,title:s.title||'Untitled scene',detail:s.updated?'Updated '+String(s.updated).slice(0,10):''}));
+ if(kind==='take')return (lists.takes||[]).map(t=>({ref:t.id,title:t.title||t.id,detail:[t.date,t.label].filter(Boolean).join(' · ')}));
+ if(kind==='make')return (lists.make||[]).map(m=>({ref:m.id,title:m.title||m.id,detail:m.owner==='performer'?'':'Family cartoon'}));
+ const edits=lists.edits||[];
+ if(kind==='edit')return edits.map(e=>({ref:e.id,title:e.plan?.title||'Untitled edit',detail:(e.plan?.clips||[]).length+' clips'}));
+ return edits.flatMap(e=>(e.exports||[]).map(p=>{const m=/^edits\/([a-f0-9]{32})\/exports\/([a-f0-9]{32})\.mp4$/.exec(p);return m?{ref:m[1]+'/'+m[2],title:(e.plan?.title||'Untitled edit')+' · export',detail:''}:null}).filter(Boolean));
+}
+function withLinks(record,kind,refs){
+ const have=new Set(record.links.map(l=>l.kind+' '+l.ref));
+ return {...record,links:[...record.links,...refs.filter(r=>!have.has(kind+' '+r)).map(ref=>({kind,ref,note:''}))]};
+}
+function withoutLink(record,kind,ref){return {...record,links:record.links.filter(l=>!(l.kind===kind&&l.ref===ref))}}
+function countText(links){const parts=Object.entries(links).filter(([,n])=>n).map(([k,n])=>n+' '+(n===1?KIND_LABELS[k].replace(/s$/,'').toLowerCase():KIND_LABELS[k].toLowerCase()));return parts.length?parts.join(' · '):'Nothing linked yet'}
+
+if(!globalThis.PROJECTS_TEST){
+// ---- Page ----
+const $=id=>document.getElementById(id);
+const askSure=o=>window.vpConfirm?window.vpConfirm(o):Promise.resolve(confirm(o.body?o.title+' '+o.body:o.title));   // the Studio's own dialog (project-bar.js)
+const make=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n};
+let studioEdit=null;   // what /api/editor said for the open project: {id, assets, edits} or {id, failed}
+let summaries=[],showArchived=false,current=null,draft=null,draftBase=null,lists=null,busy=false,pending=null;
+const statusEl=$('status');
+function say(text,problem=false){statusEl.textContent=text;statusEl.classList.toggle('problem',problem)}
+function dirty(){return draft!==null&&!sameRecord(readForm(),draftBase)}
+async function api(path,body){
+ const opts=body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json','X-Studio-Productions':'1'},body:JSON.stringify(body)};
+ let r;try{r=await fetch(path,opts?.method?opts:{...opts,signal:AbortSignal.timeout?.(20000)})}catch{return {ok:false,status:0,data:{error:'The Studio isn’t answering. Check the connection and try again.'}}}
+ let data={};try{data=await r.json()}catch{}
+ if(r.status===401)data.error='Sign in to the Studio again (reload the page).';
+ return {ok:r.ok,status:r.status,data};
+}
+function show(view){for(const v of ['listView','detailView','editView'])$(v).hidden=v!==view;$('listSide').hidden=$('listPen').hidden=view!=='listView'}
+
+async function openList(){
+ const r=await api('/api/productions');
+ if(!r.ok){say(r.data.error||'Projects couldn’t be loaded.',true);return}
+ summaries=r.data.productions;current=null;renderList();show('listView');loadCasting();
+ const active=summaries.filter(p=>!p.archived).length;
+ if(pending){say(...pending);pending=null}else say(active?`${active} active project${active===1?'':'s'}.`:'No projects yet. Start one whenever you like — it’s optional.');
+}
+const workNames={friends:'With friends',solo:'Solo',casting:'Casting',legacy:'Unclassified'};
+function recentItem(id){
+ try{return JSON.parse(localStorage.getItem('vp.resume.'+id))}catch{return null}
+}
+// The tab's open project, when it is With friends or Casting: the list shows only it until Leave project, so other
+// project titles stay off screen while others are watching (a display filter, not access control).
+function scopedProject(){
+ let id=null;try{id=sessionStorage.getItem('vpProject')}catch{}
+ const p=summaries.find(s=>s.id===id&&!s.archived);
+ return p&&['friends','casting'].includes(p.workspace)?p:null
+}
+function leaveProject(){try{sessionStorage.removeItem('vpProject')}catch{}renderList();loadCasting()}
+// Undo a casting reservation (owner decision: in-app, behind a strong confirmation). Listed only in the private
+// Studio, never while a With friends or Casting project is open in this tab. The server refuses while a casting
+// project still links the material, backs the registry up first, and checks the group is the one shown here.
+let castingGroups=[],uncastGroup=null,castingAsk=0;
+const groupName=g=>g.scene?'Scene: '+g.scene:'Take: '+(g.takes[0]?.title||g.ref);
+async function loadCasting(){
+ const card=$('castingCard'),ask=++castingAsk;
+ if(scopedProject()){card.hidden=true;return}
+ const r=await api('/api/productions/casting');
+ if(ask!==castingAsk)return;
+ castingGroups=r.ok?r.data.groups:[];card.hidden=!castingGroups.length||!!scopedProject();
+ const box=$('castingList');box.replaceChildren();
+ for(const g of castingGroups){
+  const row=make('div',null,'link'),name=make('div'),acts=make('div',null,'row');
+  name.append(make('b',groupName(g)));
+  if(g.scene)name.append(make('div',g.takes.length?'With its takes: '+g.takes.map(t=>t.title).join(' · '):'No takes yet','quiet'));
+  if(g.held_by.length)name.append(make('div','Linked in the casting project '+g.held_by.map(p=>'“'+p.title+'”'+(p.archived?' (archived)':'')).join(', ')+'. Unlink it there before undoing the reservation.','quiet'));
+  else{const b=make('button','Undo reservation…');b.type='button';b.setAttribute('aria-label','Undo reservation: '+groupName(g));b.onclick=()=>askUncast(g);acts.append(b)}
+  row.append(name,acts);box.append(row)
+ }
+}
+function askUncast(g){
+ uncastGroup=g;const list=$('uncastItems');list.replaceChildren();
+ if(g.scene)list.append(make('li','Scene: '+g.scene));
+ for(const t of g.takes)list.append(make('li','Take: '+t.title));
+ $('uncastSure').checked=false;$('uncastGo').disabled=true;$('uncastMsg').textContent='';
+ $('uncastDialog').showModal();
+}
+function closeUncast(){$('uncastDialog').close();uncastGroup=null}
+$('uncastSure').onchange=()=>{$('uncastGo').disabled=!$('uncastSure').checked};
+$('uncastCancel').onclick=closeUncast;
+$('uncastGo').onclick=async()=>{
+ const g=uncastGroup;if(!g||!$('uncastSure').checked)return;
+ $('uncastGo').disabled=true;$('uncastMsg').textContent='Saving a backup, then undoing…';
+ const r=await api('/api/productions/uncast',{kind:g.kind,ref:g.ref,refs:g.refs,confirm:'undo casting reservation'});
+ if(!r.ok){$('uncastMsg').textContent=(r.data.error||'Nothing was changed.')+(r.status===409||r.status===404?' The list has been refreshed.':'');
+  if(r.status===409||r.status===404)loadCasting();$('uncastGo').disabled=!$('uncastSure').checked;return}
+ closeUncast();
+ say(`Casting reservation undone. ${groupName(g)} ${g.takes.length&&g.scene?'and its takes ':''}can be used in creative work again. Backup saved as ${r.data.backup}.`);
+ loadCasting();
+};
+function renderList(){
+ const scoped=scopedProject();
+ const archived=summaries.filter(p=>p.archived).length;
+ $('showArchived').hidden=!archived;$('showArchived').textContent=showArchived?'Hide archived':`Show archived (${archived})`;$('showArchived').setAttribute('aria-pressed',String(showArchived));
+ const box=$('projects');box.replaceChildren();
+ const selection=$('workFilter').value;
+ if(scoped){
+  const note=make('div',null,'row'),leave=make('button','Leave project','');leave.type='button';leave.onclick=leaveProject;
+  note.append(make('p',`Showing only “${scoped.title}” while it’s open. Leave project to see all your projects.`,'quiet'),leave);box.append(note);
+ }
+ for(const p of scoped?[scoped]:summaries.filter(p=>(showArchived||!p.archived)&&(!selection||selection===(p.workspace||'legacy')))){
+  const a=make('a',null,'card project');a.href='#'+p.id;
+  const top=make('div',null,'row');top.append(make('b',p.title),make('span',STATUS_LABELS[p.status]||p.status,'chip'));
+  top.append(make('span',workNames[p.workspace||'legacy'],'chip'));
+  if(p.archived)top.append(make('span','Archived','chip archived'));
+  a.append(top);if(p.next)a.append(make('p','Next: '+p.next));
+  a.append(make('p',countText(p.links)+' · updated '+p.updated.slice(0,10),'quiet'));box.append(a);
+ }
+}
+async function openDetail(id,quiet){
+ const r=await api('/api/productions/'+id);
+ if(location.hash!=='#'+id)return;
+ if(!r.ok){pending=[r.data.error||'That project couldn’t be opened.',true];history.replaceState(null,'',location.pathname);lastHash='';await openList();return}
+ current=r.data;
+ try{sessionStorage.setItem('vpProject',current.id)}catch{}
+ try{localStorage.setItem('st_lastItem',JSON.stringify({kind:'project',id:current.id,title:current.record.title,at:Date.now()}))}catch{}   // Home: Pick up where you left off
+ if(studioEdit?.id!==id)studioEdit=null;
+ renderDetail();show('detailView');closePicker();loadStudioEdit(id);
+ if(pending){say(...pending);pending=null}else if(!quiet){const missing=current.links.filter(l=>l.missing).length;say(missing?`${missing} linked item${missing===1?' is':'s are'} no longer in the Studio.`:'')}
+ $('review').focus?.();
+}
+function recordOf(item){return {...item.record,links:item.links.map(({kind,ref,note})=>({kind,ref,note}))}}
+// Studio Edit's list arrives after the page, so a slow answer never holds the project back.
+async function loadStudioEdit(id){
+ if(current?.record.workspace==='casting')return;
+ const r=await api('/api/editor');if(current?.id!==id)return;
+ studioEdit=r.ok?{id,assets:r.data.assets||[],edits:r.data.edits||[]}:{id,failed:true};
+ if(!$('detailView').hidden)renderStages();
+}
+let startOpen=false;const startOff=new Set();   // the "Start an edit" list: open or not, and what she unticked
+function startEdit(sec){
+ const choices=editChoices(current.links,studioEdit.assets),usable=choices.filter(c=>!c.why),key=c=>c.kind+':'+c.ref;
+ if(!usable.length)return false;
+ const open=make('button','Start an edit with these takes…','primary');open.type='button';open.setAttribute('aria-expanded',String(startOpen));
+ if(!usable.some(c=>c.kind==='take'))open.textContent='Start an edit with these cartoons…';
+ else if(usable.some(c=>c.kind==='make'))open.textContent='Start an edit with these takes and cartoons…';
+ const row=make('div',null,'row'),box=make('div');box.hidden=!startOpen;box.id='startEdit';open.setAttribute('aria-controls','startEdit');
+ open.onclick=()=>{startOpen=!startOpen;box.hidden=!startOpen;open.setAttribute('aria-expanded',String(startOpen))};
+ const go=make('a','Start edit','btn'),note=make('p',null,'quiet'),boxes=[];note.setAttribute('role','status');
+ const update=()=>{
+  const on=boxes.filter(([,b])=>b.checked).map(([c])=>c);
+  go.href=editWith(on.slice(0,MAX_CLIPS),current.id);go.hidden=!on.length;
+  note.textContent=!on.length?'Choose at least one.':on.length>MAX_CLIPS?`An edit holds ${MAX_CLIPS} clips, so the first ${MAX_CLIPS} will be used.`:`${on.length} will go on the timeline, in this order.`;
+ };
+ for(const c of choices){
+  const lab=make('label',null,'pick'),b=make('input'),t=make('span',c.title);b.type='checkbox';b.disabled=!!c.why;b.checked=!c.why&&!startOff.has(key(c));
+  if(c.why)t.append(make('span',' · '+c.why,'quiet'));else boxes.push([c,b]);
+  b.onchange=()=>{b.checked?startOff.delete(key(c)):startOff.add(key(c));update()};lab.append(b,t);box.append(lab);
+ }
+ update();box.append(note,go);row.append(open);sec.append(row,box);return true;
+}
+function renderDetail(){
+ startOpen=false;startOff.clear();
+ const casting=current.record.workspace==='casting';
+ for(const option of $('pickKind').querySelectorAll('option'))option.disabled=casting&&!['take','scene'].includes(option.value);
+ if(casting)$('pickKind').value='scene';
+ const rec=current.record,box=$('review');box.replaceChildren();box.tabIndex=-1;
+ const top=make('div',null,'row');top.append(make('h2',rec.title),make('span',STATUS_LABELS[rec.status],'chip'));if(current.archived)top.append(make('span','Archived','chip archived'));
+ top.append(make('span',workNames[rec.workspace||'legacy'],'chip'));
+ box.append(top);
+ if(rec.workspace==='friends'){
+  const present=make('a','Show project board','btn');
+  present.href='/api/productions/present/'+current.id;
+  box.append(make('p','Review the title, next step and storyboard names before showing them. Keep control of the device. Back returns to private Studio.','quiet'),present)
+ }
+ const recent=recentItem(current.id);
+ const last=current.links.find(l=>!l.missing&&l.kind===recent?.kind&&l.ref===recent?.ref);
+ if(last&&['scene','take','make','edit'].includes(last.kind)){
+  const resume=make('a','Resume · '+last.title,'btn');resume.href=linkHref(last,current.id);box.append(resume)
+ }
+ if(rec.workspace==='friends')box.append(make('p','Add names and roles under Scope in Edit details. This project stays on the home studio.','quiet'));
+ if(casting)box.append(make('p','Casting · Use original takes and protected casting copies only.','quiet'));
+ box.append(make('p',rec.next?'Next: '+rec.next:'No next step written yet.',rec.next?'':'quiet'));
+ if(rec.logline){box.append(make('h3','Logline and audience'),make('pre',rec.logline,'note'))}
+ for(const k of NOTE_FIELDS)if(rec.notes[k])box.append(make('h3',NOTE_LABELS[k]),make('pre',rec.notes[k],'note'));
+ if(rec.credits)box.append(make('h3','Credits and sources'),make('pre',rec.credits,'note'));
+ renderStages();
+ for(const a of $('workLinks').querySelectorAll('a')){a.dataset.base??=a.getAttribute('href');a.hidden=(casting&&/make|edit/.test(a.dataset.base))||(['casting','friends'].includes(rec.workspace)&&a.dataset.base==='/#home');a.href=withProject(a.dataset.base,current.id)}
+ $('archiveProject').textContent=current.archived?'Restore from archive':'Archive';
+ $('deleteProject').hidden=!current.archived;
+ $('archiveNote').textContent=current.archived?'This project is archived. Restore it to show it in the main list, or delete the project record. Deleting never removes scenes, takes, cartoons or videos.':'Archiving hides a project from the main list. Nothing linked to it is changed or deleted.';
+}
+function renderStages(){
+ const rec=current.record,links=$('links'),studio=studioEdit?.id===current.id&&!studioEdit.failed?studioEdit:null;links.replaceChildren();
+ const own=studio?ownEdits(studio.edits,current.links,current.id):[],all=[...current.links,...own.map(e=>({kind:'edit',ref:e.id,title:e.plan.title||'Untitled edit',own:true}))];
+ const stages=stagesFor(rec.workspace),up=current.archived?null:nextStage(stages,all);
+ const shown=new Set(stages.flatMap(s=>s.kinds)),other=current.links.filter(l=>!shown.has(l.kind));
+ for(const st of [...stages,...(other.length?[{kinds:[...new Set(other.map(l=>l.kind))],title:'Other linked items'}]:[])]){
+  const group=all.filter(l=>st.kinds.includes(l.kind)),sec=make('section',null,'stage'+(st===up?' next':''));
+  sec.setAttribute('data-stage',st.kinds[0]);
+  const head=make('h3',st.title);if(group.length)head.append(make('span',String(group.length),'chip'));if(st===up)head.append(make('span','Up next','chip up'));
+  sec.append(head);links.append(sec);
+  const edits=all.filter(l=>l.kind==='edit'&&!l.missing);
+  if(!group.length&&st.go){
+   sec.append(make('p',st.kinds[0]==='export'&&edits.length>1?'Open one of the edits above to export it, then link the finished video here.':st.empty,'quiet'));
+   const started=st.kinds[0]==='edit'&&!current.archived&&studio&&startEdit(sec);
+   if(!current.archived){const row=make('div',null,'row'),go=make('a',started?'Start with an empty timeline':st.go[0],started?'plain':'btn');go.href=withProject(st.go[1],current.id);
+    if(st.kinds[0]==='export'){if(edits.length===1){go.textContent='Open your edit';go.href=linkHref(edits[0],current.id)}else go.hidden=edits.length>1}
+    const pick=make('button','Link existing…');pick.type='button';pick.onclick=()=>{$('pickKind').value=st.kinds[0];openPicker();$('picker').scrollIntoView?.({block:'start'})};
+    row.append(go,pick);sec.append(row)}
+  }
+  for(const l of group){const kind=l.kind;
+   const row=make('div',null,'link'),name=make('div');
+   name.append(l.missing?make('span','Missing — no longer in the Studio ('+l.ref+')','missing'):make('span',l.title));
+   if(l.note)name.append(make('div',l.note,'quiet'));
+   if(l.own)name.append(make('div','Made in this project','quiet'));
+   const acts=make('div',null,'row');
+   if(!l.missing){const a=make('a',linkAction(kind),'btn');a.href=linkHref(l,current.id);if(kind==='export'){a.target='_blank';a.rel='noopener'}acts.append(a)}
+   if(l.own){row.append(name,acts);sec.append(row);continue}
+   const un=make('button','Unlink');un.type='button';un.setAttribute('aria-label','Unlink '+(l.title||l.ref));un.onclick=()=>unlink(l);acts.append(un);
+   row.append(name,acts);sec.append(row);
+  }
+  if(group.length&&st.kinds[0]==='edit'&&!current.archived&&studio)startEdit(sec);
+ }
+}
+async function saveRecord(record){
+ busy=true;const r=await api('/api/productions/save',{id:current?.id??null,revision:current?.revision??0,record});busy=false;
+ if(r.status===409){say(r.data.error+' Your changes are still here; copy anything you need, then reload.',true);return null}
+ if(!r.ok){say(r.data.error||'Not saved.',true);return null}
+ return r.data;
+}
+async function unlink(l){
+ if(!await askSure({title:`Unlink “${l.title||l.ref}”?`,body:'It leaves this project. The item itself stays in the Studio.',ok:'Unlink',tone:'danger'}))return;
+ const saved=await saveRecord(withoutLink(recordOf(current),l.kind,l.ref));
+ if(saved){await openDetail(saved.id,true);say('Unlinked.')}
+}
+
+// Link picker: explicit selection; nothing is linked until “Link selected”.
+async function openPicker(){
+ $('picker').hidden=false;$('openPicker').hidden=true;
+ // Reload every time: items made in another tab since the last look must appear.
+ lists=null;$('linkChosen').disabled=true;$('pickList').replaceChildren(make('p','Loading Studio items…','quiet'));
+ const get=async p=>{try{const r=await fetch(p,{signal:AbortSignal.timeout?.(20000)});return r.ok?await r.json():null}catch{return null}};
+ const owner=current.id,casting=current.record.workspace==='casting';
+ const [sources,mk,ed]=await Promise.all([
+   casting?Promise.all(['/api/scenes','/api/takes'].map(get)).then(([scenes,takes])=>({scenes,takes})):get('/api/productions/creative-sources'),
+   casting?[]:get('/api/make'),casting?{}:get('/api/editor')]);
+ if(current?.id!==owner)return;
+ const {scenes=null,takes=null}=sources||{};
+ if([scenes,takes,mk,ed].some(x=>x===null))say('Some Studio items couldn’t be loaded, so they aren’t listed. Try again in a moment.',true);
+ lists={scenes:scenes||[],takes:takes||[],make:mk||[],edits:ed?.edits||[]};
+ if(!$('picker').hidden)renderPicker();
+}
+function renderPicker(){
+ if(!lists)return;
+ const kind=$('pickKind').value,box=$('pickList');box.replaceChildren();
+ const linked=new Set(current.links.filter(l=>l.kind===kind).map(l=>l.ref));
+ let items=choicesFor(kind,lists);
+ // With friends: only what was made in this tab while the project was open, unless she chooses to see everything.
+ if(current.record.workspace==='friends'&&!pickAll){
+  const made=window.vpMadeIn?.(current.id)||new Set();
+  items=items.filter(it=>made.has(kind+':'+String(it.ref).toLowerCase()));
+  const row=make('div',null,'row'),all=make('button','Show everything in the Studio','');all.type='button';
+  all.onclick=()=>{pickAll=true;renderPicker()};
+  row.append(make('p','Showing what you made for this project in this window.','quiet'),all);box.append(row);
+ }
+ if(!items.length)box.append(make('p',`No ${KIND_LABELS[kind].toLowerCase()} ${current.record.workspace==='friends'&&!pickAll?'made for this project here yet':'in the Studio yet'}.`,'quiet'));
+ for(const it of items){
+  const lab=make('label',null,'pick'),box2=make('input');box2.type='checkbox';box2.value=it.ref;
+  const already=linked.has(it.ref);box2.setAttribute('aria-label',[it.title,it.detail,already?'already linked':''].filter(Boolean).join(', '));box2.disabled=already;box2.checked=already;box2.onchange=pickChanged;
+  const txt=make('span');txt.append(make('span',it.title));const extra=[it.detail,already?'already linked':''].filter(Boolean).join(' · ');if(extra)txt.append(make('span',' · '+extra,'quiet'));
+  lab.append(box2,txt);box.append(lab);
+ }
+ pickChanged();
+}
+function chosen(){return [...$('pickList').querySelectorAll('input:checked:not(:disabled)')].map(i=>i.value)}
+function pickChanged(){const n=chosen().length;$('linkChosen').disabled=!n;$('linkChosen').textContent=n?`Link ${n} selected`:'Link selected'}
+let pickAll=false;
+function closePicker(){$('picker').hidden=true;$('openPicker').hidden=false;pickAll=false}
+async function linkChosen(){
+ const refs=chosen();if(!refs.length)return;
+ if(current.record.workspace==='casting'&&!await askSure({title:'Reserve them for casting?',body:'These items, their source scenes and every take of those scenes become reserved for casting permanently, even after unlinking. A grown-up can undo it from Reserved for casting on the Projects list.',ok:'Reserve and link',cancel:'Not now',tone:'careful'}))return;
+ const saved=await saveRecord(withLinks(recordOf(current),$('pickKind').value,refs));
+ if(saved){await openDetail(saved.id,true);say(`Linked ${refs.length} item${refs.length===1?'':'s'}.`)}
+}
+
+// Details draft: explicit Save/Cancel, unsaved-changes prompt.
+function fillForm(r){$('workType').value=r.workspace||'';$('workType').disabled=!!current?.record?.workspace;$('f-title').value=r.title;$('f-status').value=r.status;$('f-next').value=r.next;$('f-logline').value=r.logline;$('f-credits').value=r.credits;for(const k of NOTE_FIELDS)$('f-'+k).value=r.notes[k]}
+function readForm(){const r={...draft,...($('workType').value?{workspace:$('workType').value}:{}),title:$('f-title').value,status:$('f-status').value,next:$('f-next').value,logline:$('f-logline').value,credits:$('f-credits').value,notes:{}};for(const k of NOTE_FIELDS)r.notes[k]=$('f-'+k).value;return r}
+function openEditor(record){draft=current?record:{...record,workspace:'solo'};draftBase=JSON.parse(JSON.stringify(draft));fillForm(draft);$('editIssue').textContent='';$('editTitle').textContent=current?'Edit project details':'New project';show('editView');$('f-title').focus()}
+function leaveEditor(){draft=null;draftBase=null}
+// navigate=false: save only (the leave prompt goes on to wherever the person was heading).
+async function saveDraft(navigate=true){
+ if(busy)return false;
+ const rec=readForm(),issue=recordIssue(rec);$('editIssue').textContent=issue;if(issue){$('f-title').focus();return false}
+ if(rec.workspace==='casting'&&!current?.record.workspace&&!await askSure({title:'Make this a Casting project?',body:'This choice is permanent. Linked items, their source scenes and every take of those scenes will be reserved for casting, even after unlinking.',ok:'Make it Casting',cancel:'Go back',tone:'careful'}))return false;
+ const saved=await saveRecord(cleanRecord(rec));if(!saved)return false;
+ leaveEditor();
+ if(!navigate)return true;
+ if(location.hash==='#'+saved.id){await openDetail(saved.id,true);say('Project saved.')}else{pending=['Project saved.'];location.hash=saved.id}
+ return true;
+}
+$('editForm').onsubmit=e=>{e.preventDefault();return saveDraft()};
+// Unsaved details: the shared Save and continue / Stay here / Discard choice (project-bar.js).
+window.vpLeaveGuard={
+ pending:()=>dirty(),
+ blocked:()=>busy?'The project is still saving. Wait a moment, then try again.':'',
+ save:()=>saveDraft(false),
+ failed:()=>$('editIssue').textContent||statusEl.textContent,
+ what:()=>'Your project details aren’t saved yet.',
+ discard:leaveEditor
+};
+$('cancelEdit').onclick=async()=>{if(dirty()&&!await askSure({title:'Discard your changes?',body:'The changes you made to this project aren’t saved.',ok:'Discard changes',cancel:'Keep editing',tone:'danger'}))return;const back=current;leaveEditor();if(back){renderDetail();show('detailView')}else{location.hash='';openList()}};
+$('newProject').onclick=()=>{current=null;say('');openEditor(blankRecord())};
+$('editProject').onclick=()=>openEditor(recordOf(current));
+$('showArchived').onclick=()=>{showArchived=!showArchived;renderList()};
+$('archiveProject').onclick=async()=>{
+ const to=!current.archived;
+ if(to&&!await askSure({title:`Archive “${current.record.title}”?`,body:'It leaves the main list. Nothing linked to it is changed.',ok:'Archive'}))return;
+ const r=await api('/api/productions/archive',{id:current.id,revision:current.revision,archived:to});
+ if(!r.ok){say(r.data.error||'Not changed.',true);return}
+ await openDetail(current.id,true);say(to?'Archived. Nothing linked to it was changed.':'Restored to the project list.');
+};
+$('deleteProject').onclick=async()=>{
+ if(!await askSure({title:`Delete “${current.record.title}”?`,body:'This deletes the project record and can’t be undone. Scenes, takes, cartoons, edits and videos are not deleted.',ok:'Delete project',tone:'danger'}))return;
+ const from=location.hash,r=await api('/api/productions/delete',{id:current.id,revision:current.revision});
+ if(!r.ok){say(r.data.error||'Not deleted.',true);return}
+ pending=['Project record deleted. Its scenes, takes, cartoons and videos are still in the Studio.'];if(location.hash===from)location.hash='';
+};
+$('workFilter').onchange=renderList;
+$('openPicker').onclick=openPicker;$('closePicker').onclick=closePicker;$('linkChosen').onclick=linkChosen;$('pickKind').onchange=renderPicker;
+$('backToList').onclick=e=>{e.preventDefault();location.hash=''};
+for(const [k,v] of Object.entries(STATUS_LABELS))$('f-status').append(new Option(v,k));
+for(const [k,v] of Object.entries(KIND_LABELS))$('pickKind').append(new Option(v,k));
+
+let lastHash=location.hash;
+async function route(){
+ if(draft&&dirty()){
+  const target=location.hash;
+  history.replaceState(null,'',lastHash||location.pathname);   // the address stays here while deciding
+  if(!await (window.vpCanLeave?window.vpCanLeave():confirm('You have unsaved project changes. Leave without saving?')))return;
+  history.replaceState(null,'',target||location.pathname);
+ }
+ leaveEditor();lastHash=location.hash;
+ const id=location.hash.slice(1);
+ if(PID.test(id))await openDetail(id);else await openList();
+}
+window.addEventListener('hashchange',route);
+window.addEventListener('beforeunload',e=>{if(dirty()||busy){e.preventDefault();e.returnValue=true}});
+route();
+}
+</script>
+<script src="/project-bar.js"></script></body></html>

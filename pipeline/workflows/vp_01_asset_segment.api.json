@@ -1,0 +1,210 @@
+{
+ "1": {
+  "class_type": "LoadVideo",
+  "inputs": {
+   "file": "vp_seg.mp4"
+  },
+  "_meta": {
+   "title": "Segment (letterbox-cropped by vp.py prep)"
+  }
+ },
+ "2": {
+  "class_type": "GetVideoComponents",
+  "inputs": {
+   "video": [
+    "1",
+    0
+   ]
+  }
+ },
+ "3": {
+  "class_type": "UpscaleModelLoader",
+  "inputs": {
+   "model_name": "RealESRGAN_x2plus.pth"
+  }
+ },
+ "4": {
+  "class_type": "ImageUpscaleWithModel",
+  "inputs": {
+   "upscale_model": [
+    "3",
+    0
+   ],
+   "image": [
+    "2",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "2x upscale (RealESRGAN)"
+  }
+ },
+ "5": {
+  "class_type": "LoadBackgroundRemovalModel",
+  "inputs": {
+   "bg_removal_name": "birefnet.safetensors"
+  }
+ },
+ "6": {
+  "class_type": "RemoveBackground",
+  "inputs": {
+   "bg_removal_model": [
+    "5",
+    0
+   ],
+   "image": [
+    "4",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "BiRefNet matte (soft hair edges)"
+  }
+ },
+ "7": {
+  "class_type": "CheckpointLoaderSimple",
+  "inputs": {
+   "ckpt_name": "sam3.1_multiplex_fp16.safetensors"
+  }
+ },
+ "8": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "text": "person",
+   "clip": [
+    "7",
+    1
+   ]
+  }
+ },
+ "9": {
+  "class_type": "SAM3_VideoTrack",
+  "inputs": {
+   "images": [
+    "4",
+    0
+   ],
+   "model": [
+    "7",
+    0
+   ],
+   "conditioning": [
+    "8",
+    0
+   ],
+   "detection_threshold": 0.5,
+   "max_objects": 1,
+   "detect_interval": 1
+  },
+  "_meta": {
+   "title": "SAM3 person track (keeps only her)"
+  }
+ },
+ "10": {
+  "class_type": "SAM3_TrackToMask",
+  "inputs": {
+   "track_data": [
+    "9",
+    0
+   ],
+   "object_indices": ""
+  }
+ },
+ "11": {
+  "class_type": "GrowMask",
+  "inputs": {
+   "mask": [
+    "10",
+    0
+   ],
+   "expand": 24,
+   "tapered_corners": true
+  }
+ },
+ "12": {
+  "class_type": "MaskComposite",
+  "inputs": {
+   "destination": [
+    "6",
+    0
+   ],
+   "source": [
+    "11",
+    0
+   ],
+   "x": 0,
+   "y": 0,
+   "operation": "multiply"
+  },
+  "_meta": {
+   "title": "Final matte = BiRefNet x SAM3"
+  }
+ },
+ "13": {
+  "class_type": "CreateVideo",
+  "inputs": {
+   "images": [
+    "4",
+    0
+   ],
+   "fps": [
+    "2",
+    2
+   ]
+  }
+ },
+ "14": {
+  "class_type": "SaveVideo",
+  "inputs": {
+   "video": [
+    "13",
+    0
+   ],
+   "filename_prefix": "vp/take/plate",
+   "format": "auto",
+   "format.codec": "auto",
+   "codec": "auto"
+  },
+  "_meta": {
+   "title": "Save 2x plate"
+  }
+ },
+ "15": {
+  "class_type": "MaskToImage",
+  "inputs": {
+   "mask": [
+    "12",
+    0
+   ]
+  }
+ },
+ "16": {
+  "class_type": "CreateVideo",
+  "inputs": {
+   "images": [
+    "15",
+    0
+   ],
+   "fps": [
+    "2",
+    2
+   ]
+  }
+ },
+ "17": {
+  "class_type": "SaveVideo",
+  "inputs": {
+   "video": [
+    "16",
+    0
+   ],
+   "filename_prefix": "vp/take/matte",
+   "format": "auto",
+   "format.codec": "auto",
+   "codec": "auto"
+  },
+  "_meta": {
+   "title": "Save matte"
+  }
+ }
+}

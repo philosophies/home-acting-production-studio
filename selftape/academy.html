@@ -1,0 +1,761 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Home Acting &amp; Production Studio Academy</title>
+<style>
+:root{color-scheme:dark;--bg:#10151a;--surface:#192128;--text:#f5f0e7;--muted:#bcc8cb;--accent:#f4ce86;--line:#536168;--ink:#201508}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:1rem/1.6 system-ui,sans-serif}h1,h2,h3{line-height:1.15}h1,h2{font-family:Georgia,serif}h1{font-size:clamp(2.65rem,7vw,5rem);margin:.12em 0 .23em;max-width:14ch;letter-spacing:-.055em}h2{font-size:clamp(1.85rem,4vw,2.6rem);margin:.15em 0 .55em}h3{margin:.4em 0;font-size:1.2rem}p,li{max-width:75ch}a{color:var(--accent);text-underline-offset:.22em}button,input,select,textarea{font:inherit}button,.pill,select,input,textarea{border:1px solid var(--line);border-radius:.55rem;color:var(--text);background:var(--surface)}button,.pill{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:.48rem .85rem;cursor:pointer;text-decoration:none}button:hover,.pill:hover{border-color:var(--accent)}button.primary,.pill.primary,[aria-pressed=true]{background:var(--accent);color:var(--ink);border-color:var(--accent);font-weight:700}a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--accent);outline-offset:3px}.wrap{max-width:1100px;margin:auto;padding:0 clamp(1rem,4vw,3rem)}header{border-bottom:1px solid var(--line);background:radial-gradient(ellipse at 94% 0%,#3d3829 0%,transparent 61%),var(--surface);padding:1.2rem 0 2rem}nav,.row{display:flex;flex-wrap:wrap;gap:.55rem;align-items:center}nav{margin-bottom:2rem}nav a{font-weight:650}.eyebrow{color:var(--accent);letter-spacing:.12em;text-transform:uppercase;font-size:.81rem;font-weight:750}.quiet{color:var(--muted)}.panel,.module,.project{border:1px solid var(--line);background:var(--surface);border-radius:1rem;padding:clamp(1rem,3vw,1.55rem);min-width:0}.panel{margin:1.35rem 0}.module,.project{margin:.7rem 0}main{padding-top:.7rem!important;padding-bottom:2rem!important}summary{cursor:pointer;min-height:44px;padding:.35rem 0;font-weight:700}summary span{display:inline}fieldset{border:1px solid var(--line);border-radius:.65rem;margin:.8rem 0;padding:.75rem 1rem;min-width:0}legend{font-weight:700}label{display:block;margin:.65rem 0}label span{display:block;font-weight:650}input:not([type=file]),textarea,select{display:block;width:100%;padding:.55rem;min-height:45px}textarea{resize:vertical;min-height:4.7rem}select{font-weight:600}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem 1rem}.skip{position:absolute;left:1rem;top:-5rem}.skip:focus{top:1rem;z-index:3;background:var(--bg);padding:.5rem}.meter{margin-left:auto;color:var(--muted)}#today-result{min-height:3.3rem}ol,ul{padding-left:1.5rem}li+li{margin-top:.35em}.print-only{display:none}footer{border-top:1px solid var(--line);padding:1rem 0}.file{max-width:100%;margin:.4rem 0}.file::file-selector-button{font:inherit;min-height:44px}.project,.module,.panel{overflow-wrap:anywhere}
+@media(max-width:580px){.two{grid-template-columns:1fr}.meter{margin-left:0;width:100%}nav{margin-bottom:1.2rem}.panel{margin:1rem 0}}
+@media(prefers-color-scheme:light){:root{color-scheme:light;--bg:#faf6ee;--surface:#fffdf8;--text:#242019;--muted:#514a40;--accent:#744800;--line:#a59884;--ink:#fffaf0}header{background:radial-gradient(ellipse at 94% 0%,#f1ddba 0%,transparent 61%),var(--surface)}}
+@media print{:root{color-scheme:light;--bg:#fff;--surface:#fff;--text:#000;--muted:#333;--accent:#000;--line:#bbb}header{background:white;padding:.2rem 0}h1{font-size:26pt}body{font-size:10pt}.wrap{padding:0;max-width:none}nav,button,footer,.screen-only,.skip{display:none!important}.print-only{display:block;white-space:pre-wrap}.panel,.module,.project{border:0;border-top:1px solid #bbb;border-radius:0;padding:.5rem 0;margin:.5rem 0}h2,h3,summary{break-after:avoid}summary{min-height:0}li{break-inside:avoid}}
+
+.equip-card{border:1px solid var(--line);border-radius:12px;padding:1rem;margin:.7rem 0}.equip-card summary{cursor:pointer;font-weight:700;font-size:1.12rem}.equip-card summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px}.equip-card fieldset{margin:1rem 0}.equip-card input[type=checkbox],.equip-card input[type=radio]{width:1.15em;height:1.15em;margin-right:.6rem;accent-color:var(--accent)}.equip-card .equip-task{display:flex;align-items:flex-start;gap:.4rem;margin:.4rem 0}.equip-card .equip-task input{flex:none;margin-top:.28rem}.equip-card .equip-task span{min-width:0}.equip-card .equip-feedback{min-height:1.5em;overflow-wrap:anywhere}.equip-card textarea{width:100%;min-height:5em}.equip-card h3{margin-top:1.2em}.equip-card .row button{min-height:44px}.equip-card [aria-pressed=true]{border:2px solid var(--accent);font-weight:bold}
+.project-text{white-space:pre-wrap;overflow-wrap:anywhere}
+.project-values dt{font-weight:700;color:var(--muted);margin-top:.6rem}
+.project-values dd{margin:0 0 .65rem}
+#project-editor .project{border-color:var(--accent)}
+</style>
+<script id="vp-look">try{var d=document.documentElement,c=document.cookie,m=/(?:^|; )vp_look=(\w+)/.exec(c),f=/(?:^|; )vp_fx=(\w+)/.exec(c);d.dataset.look=m?m[1]:'prompt_book';d.dataset.fx=f?f[1]:'on'}catch(e){}</script><link rel="stylesheet" href="/studio.css">
+</head>
+<body class="b-book">
+<style>[hidden]{display:none!important}html{scroll-padding-top:9rem}.vp-academy-top{position:sticky;top:0;z-index:5;display:flex;gap:8px 12px;flex-wrap:wrap;align-items:center;padding:8px 12px;background:var(--bg)}.studio-nav{display:flex;flex-wrap:wrap;gap:0 12px;flex-basis:100%}#sync:empty{display:none}</style><div class="wrap screen-only vp-academy-top">
+<nav aria-label="Studio" class="studio-nav"><a href="/#home">Home</a><a href="/projects">Projects</a><a href="/#scenes">Scenes</a><a href="/#takes">Takes</a><a href="/#make">Make</a><a href="/edit">Edit</a><a href="/#library">Library</a><a href="/academy" aria-current="page">Academy</a></nav>
+<span id="sync" role="status" style="flex:1;min-width:150px">Opening progress…</span>
+<button id="retry" hidden>Retry</button></div>
+<a class="skip" href="#main">Skip to guide</a>
+<div class="b-spread b-two"><div class="pg"><header><div class="wrap">
+<nav aria-label="Guide sections"><a class="pill" href="#equipment">Equipment workshops</a><a class="pill" href="#modules">Modules</a><a class="pill" href="#planner">My projects</a><a class="pill" href="#portfolio">Portfolio</a><a class="pill" href="#setup">Setup &amp; backup</a></nav>
+<p class="eyebrow">Home Acting &amp; Production Studio Academy</p>
+<h1>Acting &amp; independent filmmaking</h1>
+<p>Make films you own. Start with a short film, a monologue you already have, or an idea you want to try. Pick any module and save evidence as you go. You can study every lesson here without buying anything or creating an outside account. Skip download or sign-up offers. The Studio has a reader to rehearse with, take checks, cartoon characters you can direct and a video editor. If one is unavailable, use another editor, or sketch the shots and mark the edits on paper.</p>
+<a class="pill primary screen-only" href="#today">Choose something to work on</a>
+</div></header></div>
+<div class="pg"><main inert id="main" class="wrap" tabindex="-1">
+<section id="today" class="panel screen-only"><h2>What fits today?</h2>
+<p>Choose a module and a way to work. You can stop at any point. This selection is temporary.</p>
+<label for="today-module">Module</label><select id="today-module"></select>
+<div class="row" aria-label="Ways to work"><button type="button" data-mode="2" aria-pressed="false">Keep it light</button><button type="button" data-mode="3" aria-pressed="false">Do one focused task</button><button type="button" data-mode="4" aria-pressed="false">Make something</button><button type="button" data-mode="rest" aria-pressed="false">Take a break</button></div>
+<p id="today-result" aria-live="polite">Choose any option to see a suggestion.</p>
+<a id="today-link" href="#modules" hidden>Open this module</a>
+</section>
+<details id="places" class="panel screen-only"><summary>Where everything is in the Studio</summary>
+<ul><li><strong>Studio</strong> is the front page. Pick up where you left off and see what’s cooking.</li><li><strong>Act</strong> has Scenes, for scripts and rehearsing, and Takes, for videos you film.</li><li><strong>Cartoons</strong> has Stories, for your storyboards, and Library, for characters, places and voices.</li><li><strong>Edit</strong> is Studio Edit, where you cut a film and add titles and sound.</li><li><strong>Learn</strong> is this page.</li><li><strong>Projects</strong> keeps the scenes, takes, cartoons and edits for one production together. <strong>Activity</strong> shows everything being made. <strong>✦ Look</strong> changes how every page looks.</li></ul>
+<p class="quiet">Something waiting for Dad’s Laptop starts by itself once nobody has used that laptop for 10 minutes. Start it now skips the wait, but it slows the laptop down, so ask first.</p>
+</details>
+<section id="equipment" class="panel"><h2>Equipment workshops</h2><p>Learn by making a small piece of your own film. Choose any workshop, adjust for your energy, and stop whenever you like. Checklists and practice choices are temporary; your selected reflection can be saved in the existing Academy evidence.</p><p class="quiet">Use only parent-approved, tested equipment. A storyboard, existing clip, or quiet review can count. Nothing requires posting online.</p><div id="equipment-list"></div></section>
+<section id="modules" class="panel"><h2>Learning modules</h2>
+<p>You can use existing work if it shows the skill. For each competency, point to a clip and timestamp, a draft, a screenshot or another private artifact. Add a sentence about what it shows. Use the same artifact for more than one skill when it fits.</p>
+<p class="quiet">Use <strong>Practicing</strong> while you experiment. Choose <strong>Demonstrated</strong> when your evidence shows the skill. A module counts as demonstrated when both skills have an evidence note and a demonstrated rating. For practical work, you can film seated, use written or recorded reflections, and plan or edit separately from shooting.</p>
+<p id="progress" role="status"></p><div id="module-list"></div>
+</section>
+<section id="planner" class="panel"><h2>My projects</h2>
+<p>Your projects live in <a href="/projects">Projects</a> in the Studio, where you can link the scenes, takes, cartoons and edits that belong to each one. Lessons never require a project.</p>
+<div id="studio-projects" class="screen-only"></div>
+<h3 id="legacy-heading">Academy project notes</h3>
+<p id="legacy-note" class="quiet"></p>
+<div class="row screen-only"><button id="add-project" class="primary" type="button">Add project</button><span id="project-count" class="quiet"></span></div>
+<p id="project-sync" class="quiet screen-only" role="status"></p>
+<div id="project-editor" class="screen-only" hidden></div><div id="projects"></div>
+</section>
+<section id="portfolio" class="panel"><h2>Your portfolio &amp; privacy</h2>
+<ul><li>Start with a private reel or folder. For each piece, record the title, your role, one strong timestamp, the skill it shows and where the master is stored. Choose contrasting work. A description can stand in for a clip you lack permission to share.</li><li>Keep originals, project files, private masters and any approved sharing copies in separate folders. Example: <code>My Film / Footage, Edits, Exports, Permissions</code>. Back up the media separately from your Academy progress.</li><li>Before sharing, review the exact export with a parent or trusted adult. Check backgrounds, audio, credits, captions and metadata for names, school, address, recognizable locations or contact details. Check the platform’s audience and interaction settings. Treat a link as something a recipient may forward.</li><li>Get permission before recording or sharing anyone else. Check rights for scripts, music, footage, graphics and digital sets for the intended audience. Keep a copy of permissions and required credits. Discuss outside auditions, offers or uploads with your parent.</li><li>Keep your real performances and private information off third-party generation services. For an optional AI set, use a fictional location description and track the tool and asset source. The Studio’s Library paints sets on your home computers. A drawing, photo you made, or licensed plate works for hybrid production.</li><li>Some apps can copy a person’s voice or face. Never give anyone your voice or face for that, and never copy someone else’s. If someone asks, tell a parent.</li></ul>
+<p>Private work counts. A family screening, a self-review or a portfolio entry can be your finished presentation.</p>
+</section>
+<section id="setup" class="panel"><h2>Setup &amp; backup</h2>
+<details id="parent" open><summary>Parent setup notes</summary>
+<p>Open Academy from the studio on either device. Export your standalone progress first, then import it here once. An import replaces shared work.</p>
+</details>
+<div class="screen-only"><p>All signed-in studio devices share one learner record. Only optional reading needs internet. All lesson text is included here. Backup files include your notes and plans, so keep them private.</p>
+<p id="storage" role="status"></p><div class="row"><button id="export" type="button">Export progress</button><button id="print" type="button">Print guide &amp; progress</button></div>
+<label for="import">Import a progress backup</label><input class="file" id="import" type="file" accept=".json,application/json"><p id="action" role="status"></p></div>
+</section>
+<noscript><p>Open the downloaded HTML in a browser that runs JavaScript to use the modules, planner and progress tools.</p></noscript>
+</main></div></div>
+<footer><div class="wrap"><a href="#main">Back to top of guide</a></div></footer>
+<script type="module">
+'use strict';
+const PREVIEW = false;
+const modules = [["Creative identity & existing skills","Curate a private starter portfolio","Pick one existing clip and mark a moment you’re proud of.","Choose two pieces and describe what you did in each.","Build and review a three-piece portfolio.","Gather a monologue, short film and a third piece or work sample.|For each, note the title, your role, the strongest moment and what you would improve.|Choose an order that shows range. Make a private index with file names and timestamps.|Review which pieces you have permission to show. Replace restricted clips with a written description.","Portfolio index with three entries, or equivalent existing work.","I can point to a specific creative choice in each piece.|I can explain how my pieces show different strengths and identify one skill to develop.","A monologue shows a quiet reaction at 0:18 and a short shows a motivated cut at 0:06.",0],["Acting for the camera","Record three contrasting monologues","Read a few lines and underline where the character changes tactics.","Record one seated take and try a second interpretation.","Record and compare three contrasting performances.","Choose three short original or permitted pieces with different tones or objectives.|Mark what the character wants, who they are talking to and where the intention changes. For a scene in the Studio, open Prep. Scene prep asks five questions, and Beat notes keep what they want, their tactic and the feeling under each line while you rehearse.|Use a plain backdrop, eye-level framing and an eyeline just beside the lens for practice. Follow the actual brief for auditions.|Watch each take and revise one choice. Keep a before-and-after comparison.","Three private takes and a short comparison, using existing monologues where suitable.","I can show a readable objective and change of intention on camera.|I can explain how I adjusted voice, movement, framing or eyeline across the takes.","Try asking for help in one take and hiding information in another.",1],["Advanced short-form production","Make an original narrative short","Sketch three beats for an existing or new short.","Make two cuts of the same opening and compare them.","Shoot and edit a short with a clear turn and payoff.","Choose a simple premise and outline setup, change and outcome.|Shoot or reuse permitted footage. Build it in Studio Edit and export it. Move the cut where information is revealed, then export again.|Watch with sound off to test visual clarity. Check the audio, add captions under Titles and correct every word.|Export a private master. An existing short can count if you can show the same decisions.","A narrative short, two cut comparisons and one revision note.","I can use cuts to reveal information and guide attention.|I can show a clear setup and payoff and check caption readability.","An ordinary note becomes a surprise through the timing of a reaction shot.",2],["Smartphone cinematography","Shoot a six-shot visual sequence","Label the framing of three shots in a clip.","Storyboard six frames and test one on your phone.","Shoot and cut a silent six-shot scene.","Pick a simple action, such as opening a mysterious envelope.|Plan wide, medium, close-up, detail, over-the-shoulder and one shot of your choice. Give each a job.|Stabilize the phone, check focus and exposure, and match screen direction and hand positions between takes.|Cut the six shots together in Studio Edit and see if the key action and reaction read without dialogue.","Six-shot sequence and annotated storyboard or shot list.","I can use framing to show geography, action and emotion.|I can maintain visual continuity or explain an intentional break.","Cut from a hand opening the envelope to a held close-up of the reaction.",3],["Lighting & sound","Polish a short dialogue scene","Listen to a test clip and identify one distracting sound.","Make two seated tests, changing light direction or mic distance.","Record and revise a dialogue scene with intentional lighting and clear speech.","Record a baseline with a phone and one light source.|Change one variable at a time. Compare window or lamp angle and record dialogue at two distances.|Check for clipping, echo, harsh shadows and background noise. Capture room tone and use it to smooth one edit.|Export a polished scene and keep the test clips.","Dialogue scene, before-and-after clips and setup notes.","I can select and reproduce a light position that supports the mood.|I can compare recordings and produce clear, consistent dialogue.","Move the phone closer and compare how much of the room you still hear.",4],["Screenwriting","Write an original short screenplay","Write one sentence about what your character wants.","Outline three beats and draft a single scene.","Draft and revise a filmable one- or two-page screenplay.","Choose one location, a small cast and a conflict you can show on screen.|Use a scene heading, present-tense visible action, character names and dialogue.|Read it aloud or silently imagine the shots. Mark a line that could become an action.|Revise and save both drafts. A plain document is enough. Import script takes it just as you wrote it, title page and names included. It becomes a scene to rehearse, or a storyboard where you choose who plays each part.","Two drafts and a note explaining a meaningful change.","I can write a clear goal, obstacle and turn using filmable action.|I can format dialogue and action clearly and show how revision improved the story.","A character pockets a key instead of saying they plan to leave.",5],["Green-screen filmmaking","Perform inside an original virtual set","Pick a fictional location and sketch its light direction.","Try a short key test with existing footage or a seated take.","Shoot and composite a performance in a virtual set.","Choose a still background you made or have permission to use. Check horizon and light direction.|With help as needed, stabilize the screen and phone support, light the screen evenly and put space between yourself and the backdrop.|Record a short locked-camera take. Send the take to Takes and choose your background under Put me in a set. Then try Green screen in Studio Edit on the same take and compare.|Compare the raw take and composite at full size. Fix one thing: film again with better light or more space, choose a background that matches, or adjust the key.","Original plate, raw take and composite plus a note on one correction.","I can make a clean key around edges and movement.|I can match scale, perspective and lighting so the performance fits the scene.","In a fictional library, a window on the left motivates light on your left side.",6],["Professional editing","Translate a short scene into a more controlled edit","Review one cut in an existing project and name its purpose.","Map a timeline on paper and test an alternate rhythm.","Rebuild a short edit in Studio Edit or another available editor.","Choose 20–45 seconds with a clear emotional beat. Gather the source clips and export a reference.|Rebuild the clip order from the source clips. Use Overlay clip to put one clip on a track above, then drag it to try a J- or L-cut, letting audio lead or trail picture.|Set each clip’s volume, then use Color to match two shots. Export and compare the versions.|A second edit or a paper edit can show the same choices. Trimming, color and speed never change your original takes.","Two exports or timeline screenshots, with a comparison of cut timing, audio and color.","I can reconstruct a sequence from source clips with deliberate timing.|I can show and explain a sound bridge and one audio or color correction.","Let an off-screen line begin just before cutting to the speaker.",7],["Directing & performance","Direct a short collaborative scene","Write one playable direction for a character.","Storyboard blocking or compare two versions of a solo rehearsal.","Direct two takes with a willing collaborator, or compare roles in a solo exercise.","Choose a short scene and agree on roles, boundaries and recording permission.|Mark where the actor moves, looks and pauses. Capture a baseline take.|Offer a specific action or intention and record again. A solo version can use a recorded read, two roles, or cartoon characters as your actors.|Compare the takes and ask what direction helped. Agree before sharing any footage.","Blocking plan, two takes and a short directing reflection.","I can give a specific direction that leads to an observable change.|I can plan blocking that supports story and continuity and respect a collaborator’s choices.","Try ‘keep them from leaving’ and compare how the actor plays the same line.",8],["AI-assisted production","Design and produce a hybrid scene","Sketch a fictional set and note what the performer interacts with.","Compare a handmade plate with a permitted digital plate.","Integrate a real performance with a fictional digital environment.","Plan an invented setting and storyboard one interaction using a prop, eyeline or sound cue.|Make a set from your own art or licensed assets. The Library can paint a background from your words on the home computers. Describe a made-up place and choose “My takes” under For. Help me describe it turns your own words into a clearer description. With any other parent-approved generator, use only a text description and keep the performer’s footage local.|Log each source, tool and edit. Write down what the computer made and what you made. Compare plates for perspective, unwanted details and visual consistency.|Use Put me in a set to place the plate behind your performance and check that the interaction reads. Keep it separate from your casting tapes.","Storyboard, plate/source log and a finished hybrid scene. A handmade plate meets the same production criteria.","I can match a real actor’s eyeline, light and scale to a fictional environment.|I can explain my asset choices and document how the plate was created or sourced.","An actor looks at a blinking control panel added behind a practical desk.",9],["Ownership & distribution","Build a rights inventory and sharing plan","List one asset and where it came from.","Audit sound, image and script rights for a single clip.","Prepare an inventory and review a private screening copy.","List scripts, footage, performances, graphics, music, sound effects and digital plates used in one project.|Record creator, source, license or permission, intended use, required credit and proof location for each asset.|Flag unknown rights for replacement or adult review. Mark anything made with AI: some sites require a label on realistic AI pictures, video or sound. Check privacy details and permissions for the exact copy and audience.|Choose private archive, family screening or parent-reviewed public release. Draft credits and keep a record of the approved version.","Rights inventory, draft credits and a sharing decision.","I can trace assets to a source and record the conditions for my intended use.|I can identify unresolved permissions and explain my audience and privacy choices.","Replace template music when you can’t confirm you may use it in the intended venue.",10],["Independent production","Complete an original short film","Write a logline or choose one useful next step in Projects.","Make a storyboard, rough cut or review pass in one focused session.","Produce and privately screen a finished short.","Choose a manageable idea. Start with one location and a short runtime. Three to five minutes is an option if the story needs it.|Start a project in Projects for the script, shot list, assets, roles and review notes, and link its scenes, takes, cartoons and edits. The project marks which stage is up next. When you’re ready to cut, Start an edit puts its takes and cartoons on the timeline. Reuse module work where it serves the film.|Shoot and edit in sections. Check image, sound, captions, credits and permissions, then revise one issue after a screening or self-review.|Save a private master and select one excerpt plus a reflection for your portfolio.","Final film, script, shot plan, rights inventory and review notes.","I can carry a project from idea to final export and point to a revision based on review.|I can present a coherent story with intentional performance, picture and sound and document how it was made.","A missing object becomes a one-room mystery with a reveal and a clear ending.",11]];
+const lessons = [["","","A film moves from idea to planning, recording, editing and sharing. Pick a piece you already made. Which stage shows your strongest skill? A timestamp and a sentence about your choice are enough to begin."],["SAG-AFTRA · Self-Tape Anatomy","https://www.sagaftra.org/self-tape-anatomy","Keep your eyes just beside the lens when speaking to a scene partner. Frame your head and upper chest against a plain background. Record ten seconds and check that your eyes are visible and every word is clear."],["Kdenlive · Quick Start","https://docs.kdenlive.org/en/getting_started/quickstart.html","A cut controls when your audience learns something. Show a face, then a surprise inside a box. Reverse those shots. Which order builds suspense, and which makes the reaction easier to understand?"],["Into Film · Master the Camera","https://www.intofilm.org/intofilm-production/1863/production-master-the-camera1.pdf","A wide shot establishes the space. A medium shot shows body language. A close-up reveals a reaction. Film someone opening an envelope and cut during the hand movement so the action continues smoothly."],["Into Film · Documentary Filmmaking Guide","https://www.intofilm.org/intofilm-production/187/documentary-and-archive-filmmaking-guide-march-2016.pdf#page=11","Turn slightly toward a window to soften shadows. Record the same sentence near the microphone and farther away. Listen for room echo, then record ten seconds of quiet room sound to fill gaps in the edit."],["StudioBinder · Screenplay Format and Examples","https://www.studiobinder.com/blog/how-to-write-a-screenplay/","Start a scene with INT. KITCHEN – NIGHT. Under it, write an action the camera can see, such as “Sam hides a key.” Put the speaker’s name on a separate line above the dialogue. A short note in brackets, such as (nervous), tells an actor how a line feels. The Studio’s Natural and Directed readers and its cartoon faces use those notes too. Plain text works."],["Kdenlive · Chroma Key","https://docs.kdenlive.org/en/effects_and_filters/video_effects/alpha_mask_keying/chroma_key.html","There are two ways to change what’s behind you. Put me in a set finds your outline, so it can work with or without a green screen. Green screen in Studio Edit removes one color instead: select your clip, press Remove the green screen and choose a place or your own picture. If green is left over, raise How much green goes just until the screen disappears. Either way, check hair and hands for missing edges."],["Kdenlive · Quick Start","https://docs.kdenlive.org/en/getting_started/quickstart.html","A J-cut lets us hear the next scene before we see it. An L-cut lets the previous sound continue after the picture changes. In Studio Edit the picture on the higher track hides the one below, but you hear both. Overlap two clips by half a second and swap which one is on top. Compare the versions with headphones."],["SAG-AFTRA · Self-Tape Anatomy","https://www.sagaftra.org/self-tape-anatomy","Give the actor an action to play. Try “convince your friend to stay” and then “hide how much you care.” Keep the words the same. Compare how the actor listens, pauses and moves."],["Kdenlive · Compositing","https://docs.kdenlive.org/en/compositing.html","A composite layers a foreground over a background. Use your own drawing behind a cutout and match the horizon, scale and light direction. Compare two designs and note any distracting details. A computer-painted set can have odd details too, such as bent lines or two suns, so look closely. No AI account or generation is needed."],["Creative Commons · CC Licenses","https://creativecommons.org/cc-licenses/","Record the creator, source and permission for each asset. BY asks for credit, NC limits commercial use, ND restricts sharing adaptations and SA requires compatible licensing for shared adaptations. If unsure, substitute your own original work. In the United States, a picture made only from a typed prompt may not be protected by copyright, so keep notes on the parts you made yourself."],["","","Plan one small story, make a shot list, record the shots, assemble a rough cut and screen it privately. Ask where the story became unclear. Change one thing and save both versions. An audience of one counts."]];
+const byId = id => document.getElementById(id);
+const askSure=o=>window.vpConfirm?window.vpConfirm(o):Promise.resolve(confirm(o.body?o.title+' '+o.body:o.title));   // the Studio's own dialog (project-bar.js)
+const tell=(m,title='')=>{m=String(m||'That didn’t work.');return window.vpNotice?window.vpNotice({title,body:m}):Promise.resolve(alert(m))};   // a notice in the Studio's own dialog
+const storageKey = 'studio-academy-v1';
+const levels = ['Not assessed', 'Practicing', 'Demonstrated'];
+const fields = [
+  ['title','Working title'], ['logline','Logline and audience'], ['next','Next action'], ['scope','Scope, roles and equipment'],
+  ['shots','Script, shot list and sound plan'], ['assets','Assets, rights and credits'],
+  ['review','Edit, captions and review notes'], ['delivery','Export location and sharing decision']
+];
+const blank = () => ({version:1, evidence:modules.map(() => [{level:0,note:''},{level:0,note:''}]), projects:[]});
+let state = blank();
+let projectDraft = null;
+let studioProjects = null, migration = null;   // Studio projects registry (Phase 6.4); null when unavailable
+let loadProblem = '';
+function decode(raw) {
+  const data = JSON.parse(raw);
+  const validText = value => typeof value === 'string' && value.length <= 4000;
+  if (!data || data.version !== 1 || !Array.isArray(data.evidence) || data.evidence.length !== modules.length ||
+    !data.evidence.every(pair => Array.isArray(pair) && pair.length === 2 && pair.every(item =>
+      item && [0,1,2].includes(item.level) && validText(item.note))) ||
+    !Array.isArray(data.projects) || data.projects.length > 50 ||
+    !data.projects.every(project => project && fields.every(([key]) => validText(project[key])))) {
+    throw new Error('This file is not a valid Academy v1 backup.');
+  }
+  return {
+    version:1,
+    evidence:data.evidence.map(pair => pair.map(({level,note}) => ({level,note}))),
+    projects:data.projects.map(project => Object.fromEntries(fields.map(([key]) => [key,project[key]])))
+  };
+}
+// Injected into the offline curriculum by tests/build.py for hosted use only.
+let revision, dirty=false, busy=false, blocked=false, timer, base=null;   // base: the progress this page last shared with the studio
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+// Two devices changed the progress: put both sets of changes together. A note changed on both keeps both versions.
+// null when that can't be done without losing something (project notes changed on both, or a note too long).
+function merged(old,mine,theirs){
+  if(!old)return null;
+  const out=decode(JSON.stringify(theirs));
+  for(let i=0;i<mine.evidence.length;i++)for(let k=0;k<2;k++){
+    const o=old.evidence[i][k],m=mine.evidence[i][k],t=out.evidence[i][k];
+    if(m.level!==o.level)t.level=m.level;
+    if(m.note===o.note||m.note===t.note)continue;
+    if(t.note===o.note){t.note=m.note;continue}
+    const both=t.note+'\n\n[Also written on another device]\n'+m.note;
+    if(both.length>4000)return null;
+    t.note=both;
+  }
+  if(!same(mine.projects,old.projects)&&!same(mine.projects,theirs.projects)){
+    if(!same(theirs.projects,old.projects))return null;
+    out.projects=mine.projects;
+  }
+  return out;
+}
+function redraw(){   // the lessons show the newest progress; what she is typing in keeps its place
+  const id=document.activeElement?.id,from=document.activeElement?.selectionStart,to=document.activeElement?.selectionEnd;
+  renderModules();
+  if(!projectDraft)renderProjects();
+  if(/^evidence-/.test(id||'')){const n=byId(id);n.focus({preventScroll:true});try{n.setSelectionRange(from,to)}catch{}}
+}
+async function newest(){
+  const r=await fetch('/api/academy',{signal:AbortSignal.timeout(12000)});
+  if(!r.ok)throw Error();
+  const data=await r.json();
+  return {revision:data.revision,state:data.state===null?blank():decode(JSON.stringify(data.state))};
+}
+async function catchUp(){   // back on this tab with nothing unsaved: show what another device saved meanwhile
+  if(PREVIEW||dirty||busy||blocked||projectDraft)return;
+  try{
+    const got=await newest();
+    if(dirty||busy||blocked||projectDraft||got.revision===revision)return;
+    revision=got.revision;state=got.state;base=JSON.parse(JSON.stringify(state));redraw();
+    status('Showing the newest progress');
+  }catch{}
+}
+const status = message => {
+  byId('sync').textContent=message;
+  byId('project-sync').textContent=message;
+};
+function save() {
+  if(PREVIEW){status("Preview only — export a sample backup if desired");return true;}
+  dirty=true;
+  if(blocked) return false;
+  status('Saving…');
+  clearTimeout(timer);
+  timer=setTimeout(flush,300);
+  return true;
+}
+async function flush() {
+  if(!dirty || busy || blocked) return;
+  dirty=false;
+  busy=true;
+  const sent=JSON.parse(JSON.stringify(state));
+  try {
+    const response=await fetch('/api/academy',{method:'POST',
+      headers:{'Content-Type':'application/json','X-Academy':'1'},
+      body:JSON.stringify({revision,state:sent}),signal:AbortSignal.timeout(12000)});
+    if(response.status===409){
+      const got=await newest(),both=merged(base,state,got.state);
+      if(both){
+        revision=got.revision;base=got.state;state=both;dirty=true;redraw();
+        status('Joined with changes from another device. Saving…');
+        return;   // finally, then the save below, sends the joined progress
+      }
+      blocked=dirty=true;
+      byId('retry').hidden=true;
+      status('Another tab saved first. Export your edits below, then reload to see newer work.');
+      return;
+    }
+    if(!response.ok) throw Error();
+    revision=(await response.json()).revision;base=sent;
+    byId('retry').hidden=true;
+    if(!dirty) status('Saved to studio');
+  } catch {
+    dirty=true;
+    clearTimeout(timer);
+    status('Unsaved. Retry or export a backup before leaving.');
+    byId('retry').hidden=false;
+    return;
+  } finally {
+    busy=false;
+    if(dirty&&!blocked&&byId('retry').hidden)save();
+  }
+}
+async function start(){
+  if(PREVIEW){renderModules();renderProjects();renderEquipment();openFromHash();byId('main').inert=false;status('Preview only — no studio connection or persistent state');return;}
+  byId('retry').onclick=flush;
+  try {
+    const r=await fetch('/api/academy',{signal:AbortSignal.timeout(12000)});
+    if(!r.ok) throw Error();
+    const data=await r.json();
+    if(data.state!==null) state=decode(JSON.stringify(data.state));
+    revision=data.revision;
+    base=JSON.parse(JSON.stringify(state));
+  } catch {
+    document.querySelectorAll('main,section').forEach(node=>node.hidden=true);
+    status('Could not open progress. Sign in again or reload.');
+    byId('retry').hidden=false;
+    byId('retry').onclick=()=>location.reload();
+    return;
+  }
+  renderModules();
+  renderProjects();
+  renderEquipment();
+  carryOn();
+  openFromHash();
+  byId('main').inert=false;
+  status('');
+  loadStudioProjects();
+  addEventListener('beforeunload',event=>{
+    if(dirty||busy||projectDraftChanged()){event.preventDefault();event.returnValue=true}
+  });
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden) flush(); else catchUp();
+  });
+}
+// The lesson she opened last on this device (a cookie, like the Studio's look): coming back offers it first.
+function carryOn(){
+  const last=/(?:^|; )vp_lesson=(\d+)/.exec(document.cookie),index=last?Number(last[1]):-1;
+  if(modules[index]){
+    const p=el('p'),a=el('a','Continue: '+code(index)+' · '+modules[index][0],'pill primary screen-only');
+    a.id='carry-on';a.href='#module-'+index;a.onclick=()=>{byId('module-'+index).open=true};
+    p.append(a);byId('today').prepend(p);
+  }
+  byId('module-list').addEventListener('toggle',e=>{
+    const m=/^module-(\d+)$/.exec(e.target.id||'');
+    if(m&&e.target.open)document.cookie='vp_lesson='+m[1]+';path=/;max-age=31536000;SameSite=Lax';
+  },true);
+}
+const activities=[
+ ['takes','Pick a moment','Find five seconds that feel like you. What choice made them work?'],
+ ['scenes','Listen before speaking','Rehearse twice. Pause for a different thought each time. Then change the note in brackets on the reader\u2019s line. How did your answer change?'],
+ ['make','Build a short','Plan three shots. Can the ending change how we understand the first shot?'],
+ ['takes','Compare framing','Try a wide shot and a close-up. Where can you see the change of emotion?'],
+ ['takes','Test sound and light','Change one light or mic position. Compare the setup cards and listen back.'],
+ ['scene/new','Draft a scene','Give two characters different goals. Remove a line and check what still makes sense.'],
+ ['takes','Try a virtual set','Open a take and choose Put me in a set. Compare the direction of light, then check the edges as you move.'],
+ ['edit','Choose an edit','Split a clip at two possible cut points. Add a marker to the one that keeps the reaction you want.'],
+ ['scenes','Direct a second take','Play the same scene to persuade, then to reassure. What changed in your timing?'],
+ ['library','Design a character','Describe an original character with three visible details. Draw one who acts and talks, or draw 3 designs. Which details stayed the same?'],
+ ['projects','Check permissions','Open a project and press Edit details. Under Assets, rights and credits, list the source and permission for each sound and image. Keep the screening private.'],
+ ['edit','Finish a short','Export a rough cut and screen it privately. Record one change, make it, export again and explain the result.']
+];
+const workshops=[
+ ['Notice a choice','Mute a short moment you like. Watch the hands, eyes and timing. Name one choice you can see.','Play it with sound. Does the meaning change? Save the time and a choice you want to try again.'],
+ ['Let the thought arrive','Say “You came back” as a welcome. Then try it as a warning without changing the words.','Have the reader speak first. Let the last word change your expression before you answer. Compare the two pauses.'],
+ ['Set up a question','Start with a locked box. Cut to a surprised face. What will the viewer expect inside?','Draw a third frame that answers the question. Show the three frames without explanation and ask what happened.'],
+ ['Control attention','Frame a wide view to show where a person is. Move closer to show what they notice.','Shoot the same action both ways. Cut on a hand movement. Check that the hand continues in the same direction.'],
+ ['Change one variable','Record one sentence twice at the same distance. Turn toward a soft window for the second recording.','Keep the better light. Move the microphone closer and repeat. Listen for room echo and clothing noise before choosing.'],
+ ['Write a playable goal','One person wants the last bus ticket. The other needs it too. Write four lines without naming the ticket.','Read it aloud. Replace one explanation with an action. Ask a listener what each person wanted.'],
+ ['Match two spaces','Find the brightest edge of an object in the background. Arrange your light on that side.','Compare a still pose with a slow hand wave. Look at fingers and hair. Record where the background shows through.'],
+ ['Choose when to cut','Try a cut on the last word. Try again after the other person reacts. Use the same clips for both.','Listen with your eyes closed for a sudden sound change. Leave room tone under the cut and compare again.'],
+ ['Give a playable direction','Instead of asking for more emotion, ask the actor to keep someone from leaving.','Try the same lines to get the person to leave. Compare eye contact, pace and distance. Describe one visible difference.'],
+ ['Keep a design consistent','Choose an original silhouette, a color and a prop. Write them down before making a design.','Use the same saved character in two shots with a different feeling in each. Check that the three details still match, and note what to fix before you make the film.'],
+ ['Trace each asset','Make a list of the images, dialogue and music. Record who made each and where permission is documented.','Choose a private audience. Replace anything with unclear permission and remove personal details from the credits.'],
+ ['Plan a tiny premiere','Write one sentence about the story. Choose three essential shots and one sound you can make yourself.','Screen a first cut privately. Ask what your viewer understood. Change one moment and save both versions for comparison.']
+];
+
+// Directing, with the cartoon maker as the actors. Extra to the module: it changes no stored progress.
+function directCartoon(card){
+  const box=el('details'),steps=el('ol'),go=el('a','Open Cartoons','pill');
+  box.id='direct-cartoon';box.append(el('summary','Direct a cartoon: same line, two feelings'));
+  for(const text of ['Write one short line that could mean two things, such as \u201CYou came back.\u201D Give it to one character who acts and talks, in one shot.',
+    'Decide what they want the first time. The Studio may suggest a face and a pose, but you are the director: choose the feeling, how strong it is and a pose that fits.',
+    'Copy the shot with \u29C9. Keep the words, place and framing. Change only what they want, then the feeling and pose.',
+    'For each shot, answer one question: what should we notice? Use Closer for a face and Whole bodies for how they stand.',
+    'Make the drawn version and watch it once without sound. Ask somebody what each one wanted before you tell them.',
+    'Try a reaction. Add an answer from somebody else, then press \u2702 New shot from here between the two lines. What does the wait make us feel?',
+    'Keep the shot that says more. Write down the one choice that changed the meaning.'])steps.append(el('li',text));
+  go.href=studioLink('make');box.append(steps,go);card.append(box);
+}
+function practice(card,index){
+  const [route,title,task]=activities[index];
+  const go=el('a','Open '+studioPlace(route),'pill');
+  go.href=studioLink(route);   // same tab: unsaved Academy work is offered Save and continue first (project-bar.js)
+  if(index===8)directCartoon(card);
+  const [skill,demo,repeat]=workshops[index]; card.append(el('h3','Lesson 1 · '+skill),el('p',demo),el('h3','Lesson 2 · Compare two versions'),el('p',repeat),el('h3','Studio challenge · '+title),el('p',task),go,el('p','Optional review together — ask someone you trust what they noticed first. Add their words and your next change to your evidence note.','quiet'));
+}
+function attach(card,note){
+  const button=el('button','Link studio work','screen-only');
+  button.type='button';
+  const select=el('select',undefined,'screen-only');
+  select.setAttribute('aria-label','Choose work to link');
+  select.hidden=true;
+  if(PREVIEW){button.disabled=true;button.textContent='Studio links available when signed in';}
+  button.onclick=async()=>{
+    if(PREVIEW)return;
+    button.disabled=true;
+    select.replaceChildren(new Option('Choose a scene, take, cartoon or edit',''));
+    let failed=false;
+    for(const [api,kind] of [['scenes','scene'],['takes','take'],['make','project'],['editor','edit']]){
+      try{
+        const r=await fetch('/api/'+api);
+        if(!r.ok) throw Error();
+        const found=await r.json();
+        for(const work of kind==='edit'?found.edits.map(e=>({id:e.id,title:e.plan.title})):found){
+          if(/^[a-zA-Z0-9_-]+$/.test(work.id))
+            select.add(new Option((kind==='project'?'cartoon':kind)+' · '+(work.title||work.id),kind+'/'+work.id));
+        }
+      }catch{failed=true}
+    }
+    button.disabled=false;
+    select.hidden=false;
+    select.options[0].text=failed?'Some lists unavailable. Retry if needed.':select.length===1?'No work yet. Try a studio activity first.':'Choose a scene, take, cartoon or edit';
+    select.focus();
+  };
+  select.onchange=()=>{
+    if(!select.value)return;
+    const next=(note.value+'\n[#'+select.value+'] '+select.selectedOptions[0].text).trim();
+    if(next.length>4000){tell('Shorten the note first.');return}
+    note.value=next;note.dispatchEvent(new Event('input'));select.hidden=true;
+  };
+  card.append(button,select);
+}
+function portfolio(){
+  let work=byId('work');
+  if(!work){work=el('div');work.id='work';byId('portfolio').append(work)}
+  work.replaceChildren(el('h3','My evidence'));
+  state.evidence.forEach((pair,i)=>{
+    if(!pair.some(item=>item.note.trim()))return;
+    const link=el('a',modules[i][0]+(complete(pair)?' ✓':''));
+    link.href='#module-'+i;work.append(link);
+    for(const item of pair){
+      if(!item.note.trim())continue;
+      const p=el('p',item.note);p.style.overflowWrap='anywhere';work.append(p);
+      for(const match of item.note.matchAll(/\[#((scene|take|project|edit)\/([a-zA-Z0-9_-]+))\]/g)){
+        const ref=el('a','Open '+({project:'cartoon'}[match[2]]||match[2]),'pill');
+        ref.href=match[2]==='edit'?'/edit?edit='+match[3]:'/#'+match[1];work.append(ref);
+      }
+    }
+  });
+  if(work.children.length===1)work.append(el('p','Add an evidence note in any module to see it here.'));
+}
+
+const el = (tag, content, className) => {
+  const node = document.createElement(tag);
+  if (content !== undefined) node.textContent = content;
+  if (className) node.className = className;
+  return node;
+};
+const code = index => 'VP-' + (101 + index);
+// Studio places as the menu names them. Edit and Projects are pages of their own; the rest are parts of the main page.
+const studioPlace = route => ({home:'Studio',projects:'Projects',scenes:'Scenes',scene:'a new scene',takes:'Takes',make:'Cartoons',library:'Library',edit:'Studio Edit'})[route.split('/')[0]];
+const studioLink = route => ['edit','projects'].includes(route.split('/')[0]) ? '/'+route : '/#'+route;
+const complete = pair => pair.every(item => item.level === 2 && item.note.trim());
+function updateProgress() {
+  portfolio();
+  byId('progress').textContent = state.evidence.filter(complete).length + ' of '+modules.length+' modules demonstrated';
+  state.evidence.forEach((pair,index) => {
+    byId('status-' + index).textContent = complete(pair) ? ' · Demonstrated' :
+      pair.some(item => item.level || item.note.trim()) ? ' · Evidence started' : '';
+  });
+}
+function list(items, tag) {
+  const result = el(tag);
+  for (const item of items) result.append(el('li',item));
+  return result;
+}
+function labeled(parent, caption, control) {
+  const label = el('label');
+  label.append(el('span',caption),control);
+  parent.append(label);
+}
+function printValue(parent, getValue) {
+  const node = el('p',getValue(),'print-only');
+  parent.append(node);
+  return () => {node.textContent = getValue();};
+}
+function renderModules() {
+  const container = byId('module-list');
+  const open = new Set([...container.querySelectorAll('details[open]')].map(node => node.id));
+  container.replaceChildren();
+  modules.forEach(([title, goal, light, focused, make, steps, evidence, criteria, example, resource], index) => {
+    const card = el('details',undefined,'module');
+    card.id = 'module-' + index;
+    card.open = open.has(card.id);
+    const summary = el('summary',code(index) + ' · ' + title);
+    const status = el('span',undefined,'quiet');
+    status.id = 'status-' + index;
+    summary.append(status);
+    const [name,url,prompt] = lessons[resource];
+    card.append(summary,el('h3',goal),el('p',prompt,'lesson-text'));
+    if (url) {
+      const link = el('a','Optional reading · '+name);
+      link.href = url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      card.append(link,el('span',' (online, opens a new tab)','quiet'));
+    }
+    card.append(
+      el('h3','Assignment'),list(steps.split('|'),'ol'),el('p','Example: ' + example),
+      el('h3','Choose a way to work'),list(['Light: '+light,'Focused: '+focused,'Make: '+make,'Rest: Leave it here and return whenever you like.'],'ul'),
+      el('h3','What to keep'),el('p',evidence));
+    practice(card,index);
+    criteria.split('|').forEach((criterion, skillIndex) => {
+      const item = state.evidence[index][skillIndex];
+      const field = el('fieldset');
+      const select = el('select',undefined,'screen-only');
+      const note = el('textarea',undefined,'screen-only');
+      note.id = 'evidence-' + index + '-' + skillIndex;
+      note.maxLength = 4000;
+      note.placeholder = 'Example: Scene02.mp4, 0:14. I held the reaction before cutting.';
+      levels.forEach((level, id) => select.add(new Option(level,id)));
+      select.value = item.level;
+      note.value = item.note;
+      field.append(el('legend',criterion));
+      const controls = el('div',undefined,'screen-only');
+      labeled(controls,'Skill status',select);
+      labeled(controls,'Evidence and what it shows',note);
+      const hint = el('p',undefined,'quiet');
+      hint.id = 'hint-' + index + '-' + skillIndex;
+      note.setAttribute('aria-describedby',hint.id);
+      controls.append(hint); attach(controls,note);
+      field.append(controls);
+      const refreshPrint = printValue(field, () => levels[item.level] + '\nEvidence: ' + item.note);
+      const hintText = () => {hint.textContent = item.level === 2 && !item.note.trim() ? 'Add an evidence note to count this skill as demonstrated.' : '';};
+      const update = () => {
+        item.level = Number(select.value);
+        item.note = note.value;
+        refreshPrint();
+        hintText();
+        save();
+        updateProgress();
+      };
+      select.addEventListener('change',update);
+      note.addEventListener('input',update);
+      hintText();
+      card.append(field);
+    });
+    container.append(card);
+  });
+  updateProgress();
+}
+// The v1 project record stays unchanged; typing affects only a separate local draft.
+const STUDIO_STATUS = {idea:'Idea',planning:'Planning',filming:'Filming',editing:'Editing',finished:'Finished'};
+async function loadStudioProjects() {
+  if (PREVIEW) return;
+  try {
+    const r = await fetch('/api/productions', {signal:AbortSignal.timeout(8000)});
+    if (!r.ok) throw Error();
+    const data = await r.json();
+    studioProjects = data.productions.filter(p => !p.archived);
+    migration = data.migration;
+  } catch { studioProjects = null; }
+  renderStudioProjects();
+  if (!projectDraft) renderProjects();
+}
+// With friends or Casting open in this tab, list only that project (project-bar.js vpScope; display filter only).
+function studioScope() {
+  if (globalThis.vpScope) return globalThis.vpScope();
+  let id = null; try { id = new URLSearchParams(location.search).get('project') || sessionStorage.getItem('vpProject'); } catch {}
+  return id ? {loading:true, message:'Checking the project…'} : null;
+}
+document.addEventListener?.('vp-scope', () => { if (!PREVIEW && studioProjects) renderStudioProjects(); });   // once loaded
+function renderStudioProjects() {
+  const box = byId('studio-projects');
+  box.replaceChildren();
+  const sc = studioScope();
+  const head = el('div', undefined, 'row'), open = el('a', 'Open Projects', 'pill');
+  open.href = '/projects';
+  head.append(el('h3', 'Studio projects'), open);
+  box.append(head);
+  if (studioProjects === null) { box.append(el('p', 'Studio projects can’t be shown here right now. Open Projects in the Studio to see them.', 'quiet')); return; }
+  if (sc?.loading) { box.append(el('p', sc.message, 'quiet')); return; }
+  const shown = sc ? studioProjects.filter(p => p.id === sc.id) : studioProjects;
+  if (sc) box.append(el('p', `Showing only “${sc.title}”. Leave project to see everything.`, 'quiet'));
+  if (!shown.length) box.append(el('p', 'No Studio projects yet. Start one in Projects whenever you like.', 'quiet'));
+  for (const p of shown) {
+    const line = el('p'), link = el('a', p.title);
+    link.href = '/projects#' + p.id;
+    line.append(link, ' ', el('span', (STUDIO_STATUS[p.status] || p.status) + (p.next ? ' · Next: ' + p.next : ''), 'quiet'));
+    box.append(line);
+  }
+}
+function newProjectValues() {
+  return Object.fromEntries(fields.map(([key]) => [key,'']));
+}
+function projectDraftChanged() {
+  if (!projectDraft) return false;
+  const original = projectDraft.index === null ? newProjectValues() : state.projects[projectDraft.index];
+  return fields.some(([key]) => projectDraft.values[key] !== original[key]);
+}
+// Unsaved project draft or progress: the shared Save and continue / Stay here / Discard choice (project-bar.js).
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+async function progressSaved() {
+  clearTimeout(timer);
+  while (busy) await wait(100);
+  await flush();
+  while (busy) await wait(100);
+  return !dirty;
+}
+globalThis.vpLeaveGuard = {   // globalThis is window in the browser
+  pending: () => projectDraftChanged() || (!PREVIEW && dirty),
+  autosave: progressSaved,
+  async save() {
+    if (projectDraftChanged()) { commitProject(); if (projectDraft) return false; }
+    return PREVIEW || progressSaved();
+  },
+  failed: () => byId('project-draft-message')?.textContent || byId('sync').textContent,
+  what: () => projectDraftChanged() ? 'Your project draft isn’t saved yet.' : 'Your latest Academy progress hasn’t reached the studio yet.',
+  discard() { if (projectDraft) { projectDraft = null; renderProjects(); } clearTimeout(timer); dirty = false; },
+  get draft() { return dirty ? () => byId('export').click() : null; }
+};
+function beginProject(index) {
+  if (projectDraft || (index === null && state.projects.length >= 50)) return;
+  projectDraft = {index, values:index === null ? newProjectValues() : {...state.projects[index]}};
+  renderProjects();
+  byId('project-title-input').focus();
+}
+async function cancelProject() {
+  if (!projectDraft) return;
+  if (projectDraftChanged() && !await askSure({title:'Discard your changes?',body:'Your unsaved changes to this project will be lost.',ok:'Discard changes',cancel:'Keep editing',tone:'danger'})) return;
+  const index = projectDraft.index;
+  projectDraft = null;
+  renderProjects(index);
+  (index === null ? byId('add-project') : byId('edit-project-'+index)).focus();
+}
+function commitProject() {
+  if (!projectDraft) return;
+  const title = projectDraft.values.title.trim();
+  if (!title) {
+    byId('project-draft-message').textContent='Give your project a working title before saving.';
+    byId('project-title-input').focus();
+    return;
+  }
+  const values = {...projectDraft.values,title};
+  const index = projectDraft.index === null ? state.projects.length : projectDraft.index;
+  if (projectDraft.index === null) {
+    if (state.projects.length >= 50) return;
+    state.projects.push(values);
+  } else state.projects[index]=values;
+  projectDraft = null;
+  save(); // Queue the explicit change through the existing revision-safe persistence.
+  if (!PREVIEW && blocked) status('Another tab saved first. Your change is local only; export before reloading.');
+  renderProjects(index);
+  byId('project-review-'+index).querySelector('summary').focus();
+}
+function renderProjectEditor() {
+  const editor = byId('project-editor');
+  editor.replaceChildren();
+  editor.hidden = !projectDraft;
+  if (!projectDraft) return;
+  const form = el('div',undefined,'project');
+  form.append(el('h3',projectDraft.index === null ? 'New project' : 'Edit project'),
+    el('p','Draft — these changes are not saved until you choose Save project.','quiet'));
+  const controls = el('div',undefined,'two');
+  fields.forEach(([key,caption]) => {
+    const control = el(key === 'title' || key === 'next' ? 'input' : 'textarea');
+    control.value = projectDraft.values[key];
+    control.maxLength = 4000;
+    if(key === 'title') control.id='project-title-input';
+    labeled(controls,caption,control);
+    control.addEventListener('input',() => {
+      projectDraft.values[key]=control.value;
+      byId('project-draft-message').textContent='Unsaved project draft.';
+    });
+  });
+  const row=el('div',undefined,'row'), submit=el('button','Save project','primary'), cancel=el('button','Cancel');
+  submit.type=cancel.type='button';
+  submit.onclick=commitProject;cancel.onclick=cancelProject;
+  row.append(submit,cancel);
+  const message=el('p','', 'quiet');message.id='project-draft-message';message.setAttribute('role','status');
+  form.append(controls,row,message);
+  editor.append(form);
+}
+function renderProjects(openIndex) {
+  // After the owner copies these into Projects, this older list is kept read-only so there is one place to edit.
+  const readOnly = Boolean(migration);
+  if (readOnly) projectDraft = null;
+  byId('legacy-note').textContent = readOnly
+    ? 'Copied to Projects on ' + String(migration.at).slice(0,10) + '. This older list is kept read-only as a backup; make changes in Projects.'
+    : 'Saved with your Academy progress, separate from Studio projects.';
+  byId('add-project').hidden = readOnly;
+  const container = byId('projects');
+  const open = new Set([...container.querySelectorAll('details[open]')].map(node=>node.id));
+  container.replaceChildren();
+  if (!state.projects.length) container.append(el('p','Your saved plans will appear here.','quiet'));
+  state.projects.forEach((project,index) => {
+    const card = el('article',undefined,'project');
+    const title = project.title.trim() || 'Untitled project';
+    card.append(el('h3',title));
+    const next=el('p',project.next.trim() ? 'Next: '+project.next : 'No next action yet.','quiet project-text');
+    card.append(next);
+    const review=el('details');review.id='project-review-'+index;
+    review.open=open.has(review.id)||index===openIndex;
+    review.append(el('summary','Review project'));
+    const values=el('dl',undefined,'project-values');
+    fields.forEach(([key,caption]) => {
+      if(key==='title')return;
+      values.append(el('dt',caption),el('dd',project[key].trim()?project[key]:'Not set','project-text'));
+    });
+    review.append(values);
+    const actions=el('div',undefined,'row screen-only');
+    review.append(el('h3','Studio actions','screen-only'));
+    for(const [label,href] of [['Rehearse / new scene','/#scene/new'],['Upload or review takes','/#takes'],['Make a cartoon','/#make'],['Open Library','/#library'],['Edit video','/edit'],['See what’s being made','/#activity']]){
+      const link=el('a',label,'pill');link.href=href;actions.append(link);
+    }
+    review.append(actions,el('p','Opens existing Studio tools; choose the media or scene you want to use. Nothing is created or rendered automatically.','quiet screen-only'));
+    card.append(review);
+    const row=el('div',undefined,'row screen-only');
+    const edit=el('button','Edit project'), remove=el('button','Delete project');
+    edit.id='edit-project-'+index;edit.type=remove.type='button';
+    edit.disabled=remove.disabled=Boolean(projectDraft);
+    edit.setAttribute('aria-label','Edit project '+title);
+    remove.setAttribute('aria-label','Delete project '+title);
+    edit.onclick=()=>beginProject(index);
+    remove.onclick=async()=>{
+      if(projectDraft||!await askSure({title:'Delete “'+title+'”?',body:'It leaves your project library. This removes its plan, not any media files.',ok:'Delete project',tone:'danger'}))return;
+      state.projects.splice(index,1);
+      save();renderProjects();byId('add-project').focus();
+    };
+    if(!readOnly)row.append(edit,remove);card.append(row);container.append(card);
+  });
+  byId('project-count').textContent=readOnly?'':state.projects.length+' of 50 projects';
+  byId('add-project').disabled=Boolean(projectDraft)||state.projects.length>=50;
+  renderProjectEditor();
+}
+byId('add-project').addEventListener('click',()=>beginProject(null));
+const choice = byId('today-module');
+modules.forEach(([title],index) => choice.add(new Option(code(index) + ' · ' + title,index)));
+let mode = null;
+function updateToday() {
+  const idx = Number(choice.value);
+  const link = byId('today-link');
+  link.hidden = mode === null || mode === 'rest';
+  link.href = '#module-' + idx;
+  byId('today-result').textContent = mode === null ? 'Choose any option to see a suggestion.' :
+    mode === 'rest' ? 'You can leave it here. There’s nothing to make up.' : modules[idx][Number(mode)];
+}
+document.querySelectorAll('[data-mode]').forEach(button => button.addEventListener('click', () => {
+  mode = button.dataset.mode;
+  document.querySelectorAll('[data-mode]').forEach(other => other.setAttribute('aria-pressed',String(other === button)));
+  updateToday();
+}));
+choice.addEventListener('change',updateToday);
+function openFromHash() {
+  if (!/^#module-\d+$/.test(location.hash)) return;
+  const target = byId(location.hash.slice(1));
+  if (target) target.open = true;
+}
+window.addEventListener('hashchange',openFromHash);
+byId('today-link').addEventListener('click', () => {
+  const target = byId('module-' + choice.value);
+  target.open = true;
+  target.querySelector('summary').focus();
+});
+byId('export').addEventListener('click', async () => {
+  if(projectDraftChanged()&&!await askSure({title:'Export without your draft?',body:'An unsaved project draft is open. The export has the saved version only.',ok:'Export saved version'}))return;
+  const url = URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));
+  const link = el('a');
+  link.href = url;
+  link.download = 'studio-academy-progress.json';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url),30000);
+  byId('action').textContent = 'Backup download requested. Check your Downloads folder.';
+});
+byId('import').addEventListener('change', async event => {
+  const input = event.currentTarget;
+  const file = input.files[0];
+  if (!file) return;
+  if(projectDraft){byId('action').textContent='Save or cancel the open project draft before importing a backup.';input.value='';return;}
+  try {
+    if (file.size > 12000000) throw new Error('This backup file is too large.');
+    const imported = decode(await file.text());
+    if (!await askSure({title:'Replace your Academy progress?',body:'All current Academy progress and projects are replaced with this backup.',ok:'Replace with backup',tone:'danger'})) {
+      byId('action').textContent = 'Import canceled.';
+      return;
+    }
+    state = imported;
+    const saved = save();
+    renderModules();
+    renderProjects();
+    byId('action').textContent = 'Backup loaded. Check the save status above.';
+  } catch (error) {
+    byId('action').textContent = 'Could not import backup. Choose a valid Academy JSON file.';
+  } finally {
+    input.value = '';
+  }
+});
+let printClosed = null;
+window.addEventListener('beforeprint', () => {
+  if (printClosed !== null) return;
+  printClosed = [...document.querySelectorAll('details:not([open])')];
+  printClosed.forEach(detail => { detail.open = true; });
+});
+window.addEventListener('afterprint', () => {
+  if (printClosed === null) return;
+  printClosed.forEach(detail => { detail.open = false; });
+  printClosed = null;
+});
+byId('print').addEventListener('click', () => window.print());
+
+const equipmentWorkshops = [{"id": "camera", "title": "Smartphone cinematography", "module": 3, "route": "takes", "kit": "Phone, NEEWER PA009E cage with Bluetooth shutter handle, SmallRig carbon fiber monopod with fluid head. For filming alone: one NiceVeedi light tripod with its phone holder. Optional: NEEWER X12 teleprompter, plus a second phone or small tablet to show the script.", "goal": "Choose framing, focus, exposure and continuity to tell a visual story.", "demo": "A key on a table: a wide shot shows where it is, a medium shot shows someone approaching, and a detail shot reveals the key. Notice how the story changes if the detail comes first.", "modes": ["Draw three frames or review an existing clip and identify the framing.", "Record two short versions of the same object shot, changing only framing or exposure.", "Make a three-to-six-shot scene of a small action, with a clear reveal."], "steps": ["With adult help, fit the phone securely in its cage. Open the monopod’s feet, turn the base locking knob to fixed, and put only the phone and cage on it. Set the lens at your eye level, level the head, then lock pan and tilt. Have someone stay near it, because a bump can tip it. If you are filming alone, use a light tripod with its own phone holder instead: phone only, no cage, legs fully open.", "Pair the Bluetooth handle with the phone. In the camera’s Settings → Shooting methods, set the volume keys to record video. Then start and stop a test clip from your mark.", "Start in the rear camera at 1080p/30 fps, SDR, H.264 if selectable. Set Auto FPS off if available; compare 1× and 2× sensor zoom or 3× when appropriate. Check real framing and focus.", "Film the same action wide, medium and close. Hold each shot a few seconds; keep movement direction consistent.", "Play back all three. Check framing, focus, exposure and continuity; choose the version that guides attention best. If you plan slow motion, film that shot at 60 fps and slow it down in Studio Edit.", "Optional: use the X12 teleprompter for a talk straight to camera, not for a scene or self-tape. With adult help, set it on a sturdy tripod or table, never on the monopod’s feet or a light tripod, because it is top-heavy. Keep your phone in its cage with the lens centered behind the glass, and put the script on a second phone or small tablet. Turn on mirror mode in the prompter app, with large white text on black. Film at 2×, because 1× can be too wide. Record ten seconds, then check for dark edges, blur and whether your eyes stay on the lens."], "trouble": "Shaky frame: use approved stable support or supervised movement. Frame too tight: return to 1× or move camera safely. Dark/noisy: adjust white light, not excessive zoom. Handle does nothing: pair it again and recheck the volume-key setting.", "challenge": "Make a short visual reveal without explaining it in dialogue.", "quiz": {"q": "Which camera change is most useful if the viewer cannot tell where the key is?", "options": ["Use a wide establishing shot", "Always use 3× zoom", "Increase frame rate"], "answer": 0, "why": "A wider view establishes geography; zoom or frame rate alone does not fix the missing information."}, "evidence": "Two or three clips with a timestamp and one framing/continuity choice. A storyboard can count.", "reflection": "What did your angle or framing reveal, and what could you change next time?"}, {"id": "selftape", "title": "Professional self-tapes", "module": 1, "route": "scenes", "kit": "phone, neutral wall, NiceVeedi key/fill, LARK M2S USB-C receiver + one transmitter, the Studio’s reader on your laptop; SmallRig monopod with someone nearby, or another steady support.", "goal": "Deliver an honest, readable audition performance without altering identity or relying on effects.", "demo": "Say “You came back” once with relief and once with suspicion. Keep the words the same. Listen to the reader and notice how the objective changes.", "modes": ["Read a permitted scene, answer the Scene prep questions and mark one change of intention in Beat notes.", "Rehearse one beat with the Studio reader or a trusted human, then record a brief test.", "Record two contrasting takes, use the check card as technical feedback, and review a private casting copy."], "steps": ["In Act, open Scenes and paste an original or permitted scene. Then work along the steps: Your part, Prep, Rehearse and Line check. Follow the actual audition brief; no required public post. To learn lines, set My lines on screen to First letters only, then Hidden.", "Under Your part, choose a voice for each reader. Quick voices are ready at once. Natural and Directed voices act out notes in brackets, such as (angry, holding it back), and take longer to prepare. Then do the 15-second sound check, so hands-free knows when you have finished a line.", "Neutral wall, matched white lights, stable eye-level phone and reader just beside the lens if requested. Leave the teleprompter out. Your eyes belong near the reader, and your lines should be learned.", "Charge gear first, connect Lark USB-C, confirm actual audio input, test one soft and one normal line. Noise reduction off in a quiet room unless testing indicates otherwise.", "Upload in Takes over the local network. Compare the original, line feedback and technical setup card; ignore transcription slips and intentional acting choices.", "Choose the take you are sending, then make a casting copy. This reserves the scene and all its takes for casting, so they stay out of cartoons and edits. Wait if you still want those takes for a film of your own. The copy trims to your performance and sets the volume once. Review the start, end and sound, make a separate slate file if the brief asks for one, and keep the original."], "trouble": "Missing line may be recognition error; listen to the original. If audio is missing, verify USB source and receiver fit. If the Studio says the microphone didn’t send any sound, close other apps that use it and record again. Reserved the wrong scene: a parent can help you undo it under Reserved for casting in Projects. Glass reflections: move the key, not your glasses.", "challenge": "Choose the take that best expresses the character's intention and explain your choice.", "quiz": {"q": "The line checker flags a deliberate pause. What should you do?", "options": ["Assume the performance failed", "Review it and decide whether the pause serves the scene", "Replace the performance with synthetic audio"], "answer": 1, "why": "The checker is feedback, not a judgment of acting. Preserve the authentic performance."}, "evidence": "A private original take and a note about a performance choice or technical improvement.", "reflection": "What changed in the character's objective, and which version felt truthful to you?"}, {"id": "light-sound", "title": "Lighting and sound", "module": 4, "route": "takes", "kit": "Two NiceVeedi NV-RGB152PMPJP panels with barn doors, tripods and remote, Hollyland LARK M2S mobile kit, phone. To listen back: headphones on the laptop, or on the phone with a USB-C adapter.", "goal": "Control mood and keep speech intelligible by changing one variable at a time.", "demo": "Record a neutral sentence in soft white light. Move one light to the side or change its white temperature. Compare mood, then compare the same line with different safe microphone placement.", "modes": ["Listen to an existing clip and identify one sound or shadow.", "Make two short seated tests changing light angle or microphone distance.", "Create a simple dialogue scene with two moods and clear audio; compare tests."], "steps": ["Place lights securely, keep cables clear and start both in matching white mode. Around 5600 K is a starting point, not a rule; match the room and intended look.", "Set the key to one side near eye height or above; use the other panel as fill. Adjust for reflections and comfort; no flashing effects. Open or close the barn doors to shape where the light falls; they can get warm, so ask an adult first.", "Connect a charged Lark receiver to the phone USB-C port; confirm actual USB mic selection and record a test. The phone has no headphone jack and the receiver uses its USB-C port, so unplug the receiver to listen with an adapter, or send the test to Takes and listen on the laptop. Clip the transmitter clear of hair/fabric, roughly a handspan below the chin as a starting point.", "Record a short quiet/normal line and room tone. Check for clipping, background hum and clothing rub. Compare noise reduction on/off only if needed.", "For two actors, test both transmitters and actual recorded channels; the mics can record in mono or stereo, set in Hollyland’s LarkSound app with an adult. Do not assume a safety track. Save the chosen setup."], "trouble": "Harsh shadows: move/soften key and use fill. Clipped speech: lower input level or reposition mic. Missing sound: stop and check USB connection; The receiver has its own USB-C port, so the phone can charge through it.", "challenge": "Create a welcoming and a mysterious look with the same line, using safe steady illumination.", "quiz": {"q": "A line sounds distorted at louder moments. What is the first fix?", "options": ["Raise gain", "Lower the recording level and test again", "Add more RGB effects"], "answer": 1, "why": "Prevent clipping at capture. Effects cannot reliably restore clipped speech."}, "evidence": "Two test clips and a description of a light position and microphone choice.", "reflection": "Which adjustment made the biggest audible or visual difference?"}, {"id": "green", "title": "Green-screen filmmaking", "module": 6, "route": "takes", "kit": "KHOMO 84×84 pull-down screen (parent-mounted), NiceVeedi pair, phone, Lark, monopod with someone nearby, Put me in a set in Takes. Green screen in Studio Edit is optional.", "goal": "Make a believable composite while preserving the real performer.", "demo": "Compare an evenly lit green plate with a shadowed plate; the clean plate needs less correction. Match the invented environment's horizon and light direction.", "modes": ["Sketch where light comes from in a fictional scene, or compare sample matte edges.", "Try a short seated gesture and send it to Put me in a set.", "Composite a 5–9 second original performance into a fictional set."], "steps": ["Have an adult install the screen securely per its instructions. Clear the path and keep stands/cables out of walkways. Pull it down slowly by its cord until it locks. Guide it back up by hand so it does not snap.", "Set one panel as key and one to light the screen. Leave comfortable subject-to-screen separation where space allows; check green is even and fills the intended frame.", "Record a short locked-camera FHD/30 SDR plate. Test hair, hands and frame edges without requiring a big movement or standing.", "Send the take to Takes, pick a background under Put me in a set and wait for the job to finish. A short clip takes minutes; a long one can wait overnight. Keep the raw take and label the new version as creative.", "Check hair, hands and frame edges at full size. Try Green screen in Studio Edit on the same take and compare the edges."], "trouble": "Missing edges: light more evenly or move more slowly. Green on hair or skin: step farther from the screen, or film against a plain wall instead. If the shot is wider than the screen, move the camera closer.", "challenge": "Make a character discover something in an invented location without altering their real face or voice.", "quiz": {"q": "Your green screen is up and evenly lit. What should you do first?", "options": ["Generate a new face", "Test a few seconds and check the edges", "Film and process every take at full length"], "answer": 1, "why": "A short test shows problems with light, edges and spacing in minutes, before you spend time on a long take."}, "evidence": "Raw and composite references plus one note about edge, lighting or scale.", "reflection": "Where did the illusion break, and what would you improve at capture?"}, {"id": "world", "title": "Virtual environments", "module": 9, "route": "library", "kit": "Studio Library and Takes, phone, steady white lighting, optional green plate. The Family Desktop paints the sets, and long takes are prepared on Dad’s Laptop.", "goal": "Design an original set that matches the real camera and performance.", "demo": "A fictional control room with a window on camera-left should visibly motivate the performer’s lighting and eyeline. Straight vertical lines and consistent scale make the composite believable.", "modes": ["Describe one invented environment in words or a sketch.", "Generate or choose a permitted still plate locally; compare horizon, framing and light direction.", "Shoot a 5–9 second interaction and composite it into the approved still environment."], "steps": ["Choose an original environment; use your own art or licensed assets, not a real private location or franchise character. Decide portrait/landscape and camera angle first.", "Open Library to design a background, or use an approved still. Choose “My takes” under For, so it appears in Put me in a set. Paint it takes a minute or two. Paint again keeps the earlier picture, so you can compare two and go back. Keep a source record; a drawn plate counts.", "Match subject lighting and eyeline to the selected environment. Record a very short test with a practical prop if appropriate.", "Upload in Takes, choose the background and submit only needed short composite. Review at full size when the queue finishes.", "Compare before/after and check scale, horizon, shadows and interaction; revise one capture or plate choice rather than re-rendering everything."], "trouble": "Floating subject: align horizon/scale. Light mismatch: choose a more suitable plate or adjust the key. Slow job: try a shorter take, and open Activity to see what it is waiting for.", "challenge": "Create an original invented room where a prop or eyeline communicates a story beat.", "quiz": {"q": "The performer is lit from the right, but the virtual window is clearly on the left. Best first response?", "options": ["Change the real key or choose a better-matched plate", "Make every clip 4K", "Add a synthetic actor"], "answer": 0, "why": "Matching light direction before expensive rendering improves the illusion while preserving the performer."}, "evidence": "Original/approved background, source note, test composite and a visual correction note.", "reflection": "What details make your virtual location believable?"}, {"id": "animation", "title": "AI-assisted animation", "module": 9, "route": "make", "kit": "Library and Cartoons in the Studio. The Family Desktop makes pictures and drawn versions; Dad’s Laptop makes voices and animated versions. Optional: LARK to record your own lines.", "goal": "Direct a tiny original animated story with consistent character design and ethical voice use.", "demo": "An invented lantern-keeper hears a mysterious sound. Two still shots and a chosen audio cue already tell a story before animation is generated.", "modes": ["Sketch an original character and note three consistent details.", "Create a two-shot board and listen/watch a rough preview; stop there if desired.", "Make the drawn version of an 8–12 second original cartoon, or keep the rough preview as your finished project."], "steps": ["In Library, design an original character with a clear shape, colors and one prop. Draw one who acts and talks makes a person with poses and feelings, in about 10 minutes. Draw 3 designs makes any creature, as a picture only. Look closely at every drawing: press Draw again under any that is wrong, then Looks right. No real-person likeness or face model.", "In Cartoons, press New cartoon, or Cartoon from script if you have written one. Keep it to two shots and a few short lines. Under Where, pick a place or describe one. Characters use their voice from the Library, and Voices can change it for this cartoon only. Record your own lines yourself; never clone your voice.", "Direct the faces. Lines from a script already have a face and a pose. For lines you typed, press Choose faces and poses for me. Treat both as a first guess: change the feeling, how strong it is and the pose until they fit what the character wants.", "Use Preview saved storyboard to check timing, pictures and sound before you make the film. Improve one thing. If a shot says its picture is out of date, press Make the picture again.", "Choose how to finish. The drawn version uses your faces and poses and takes minutes. The animated version turns each picture into moving video. It takes about 2 hours for each finished minute, so it is usually ready in the morning. You can make both. If you change a line later, only what changed is made again. A rough preview counts as finished work too.", "Watch the result for consistency, lip sync and captions, which are added for you. Use Edit it in Studio Edit to add a title, credits or music. Keep the character/source notes for the next original episode."], "trouble": "Character changes: use the saved character instead of drawing a new one. No poses to choose: that character is a picture only, so press the button that teaches them to act. Voice wrong: check who is chosen under Voices. Your own part should only ever be your recording. Long wait: shorten the cartoon, make the drawn version or keep the rough preview.", "challenge": "Make an original two-shot mystery, comedy or adventure with a clear payoff.", "quiz": {"q": "Before sending a long animation job, what should you review?", "options": ["The rough storyboard and audio", "Only the color of the title", "The number of social-media followers"], "answer": 0, "why": "Approving the story and sound first prevents expensive unnecessary rendering."}, "evidence": "Character design/source, board or animatic, and one creative change; final render optional.", "reflection": "Which design or timing decision made the character feel consistent?"}, {"id": "film", "title": "Independent film production", "module": 11, "route": "edit", "kit": "Phone and cage, monopod with someone nearby, lights/Lark as needed, Studio Edit, Projects on your laptop.", "goal": "Finish an original microfilm with purposeful performance, picture, sound and revision.", "demo": "A missing key mystery can be told with an establishing shot, a discovery, a reaction and a final reveal. Each shot has a job.", "modes": ["Write a one-sentence logline or select one next action.", "Plan three essential shots and record/edit one small beat.", "Create a 20–45 second original microfilm, with an optional short virtual shot."], "steps": ["Choose one location and a small achievable story; write a beginning, change and ending. Plan roles, consent, safe setup and shot list.", "Shoot only useful shots using an appropriate stable/handheld support. Check picture, sound and continuity; save raw originals, no public upload.", "In your project, Start an edit puts its takes and cartoons on the timeline. Cut in Studio Edit for rhythm, story and sound. One edit holds up to 12 clips and 10 minutes, with titles, captions and credits. Music and effects appear there once a grown-up adds files you may use. No AI generation is required.", "Screen privately or self-review; note one place that was unclear and make one deliberate change.", "Export a private master and keep script, source rights/credits and two versions. Public release is optional and requires separate agreement."], "trouble": "Scope too large: cut to one location and fewer shots. Time or energy changes: pause at the current milestone. Missing shot: use a purposeful cut or storyboard and revise later.", "challenge": "Make a tiny finished story that changes what the audience thinks about an ordinary object.", "quiz": {"q": "A tiny short film has one unclear moment. What is most useful?", "options": ["Add many AI shots", "Review, revise one purposeful cut, and compare versions", "Start a different project every time"], "answer": 1, "why": "Controlled revision builds filmmaking skill and can finish the story without unnecessary rendering."}, "evidence": "A private short or storyboard/rough cut, shot plan, and one revision note.", "reflection": "What did you want the audience to understand, and which revision helped?"}, {"id": "portfolio", "title": "Project and portfolio management", "module": 10, "route": "projects", "kit": "Studio Projects, Academy evidence, your laptop; no extra account or cloud needed.", "goal": "Manage your original productions and make deliberate, private-first sharing choices.", "demo": "A project called “The Lost Key” has a logline, three planned shots, a next action, asset sources and a private final master. A portfolio highlights a chosen excerpt rather than every take.", "modes": ["Choose a piece of existing work you are proud of and note its strongest moment.", "Create a project plan with a title, logline, three shots, one next action and an asset source.", "Curate a private acting sample and a separate creative production sample with credits and reflections."], "steps": ["Open Projects and choose New project. Pick the project type with care, because you choose it once: Solo, With friends or Casting. A Casting project holds scenes and takes only and reserves them for casting. Add a title, logline, audience, scope and one next step, then link the scenes, takes, cartoons and edits that belong to it.", "Under Assets, rights and credits, note script creator, footage, performers, music/visual source, permission or license and intended use. Flag unresolved rights instead of guessing.", "Keep RAW, CASTING, CREATIVE and PUBLIC-APPROVED exports distinguishable; retain original master. No sensitive personal details in filenames or credits.", "For each selected private portfolio artifact, add title, role, a timestamp/strongest moment and what skill it shows; use the module's Link Studio work control when signed in.", "When friends are watching, open a With friends project first. The lists then show only that project’s work. It tidies the screen, but it isn’t a lock. Review audience/privacy and agreement before any external share; a private archive and a family screening are equally valid. Export an Academy backup only to trusted local storage."], "trouble": "Lost context: choose one next action. Unknown rights: substitute original material or request parent review. Notes changed on two devices: the Studio joins them. If it says another tab saved first, export your progress, then reload.", "challenge": "Prepare a private production plan and select one piece that demonstrates your acting or filmmaking skill.", "quiz": {"q": "You cannot confirm permission for a piece of music. What is the best choice?", "options": ["Post it and hope", "Replace it with original or documented permitted music, or keep distribution on hold", "Assume all online music is free"], "answer": 1, "why": "Track permissions for the actual intended use and keep unresolved material private."}, "evidence": "Project plan, rights notes, and a private portfolio selection with your creative explanation.", "reflection": "Why did you choose this piece and what should remain private?"}];
+function renderEquipment(){
+  const container=byId('equipment-list');
+  container.replaceChildren();
+  equipmentWorkshops.forEach(w=>{
+    const card=el('details',undefined,'equip-card');
+    card.id='workshop-'+w.id;
+    card.append(el('summary',w.title),el('p',w.goal),el('p','Your kit: '+w.kit,'quiet'),el('h3','Demonstration'),el('p',w.demo));
+    const modes=el('div',undefined,'row screen-only'), suggestion=el('p','Choose a way to work.','equip-feedback');
+    suggestion.setAttribute('aria-live','polite');
+    ['Light','Focused','Create','Rest'].forEach((label,index)=>{
+      const b=el('button',label);b.type='button';b.setAttribute('aria-pressed','false');
+      b.onclick=()=>{[...modes.children].forEach(x=>x.setAttribute('aria-pressed',String(x===b)));suggestion.textContent=index===3?'Pause here. There is nothing to make up.':w.modes[index];};modes.append(b);
+    });
+    card.append(el('h3','Choose how to work'),modes,suggestion);
+    const guide=el('fieldset'),counter=el('p','Optional checklist — resets when you reopen the page.','quiet');
+    counter.setAttribute('aria-live','polite'); guide.append(el('legend','Guided setup and practice'));
+    let checks=[];w.steps.forEach(text=>{const label=el('label',undefined,'equip-task');const input=el('input');input.type='checkbox';checks.push(input);label.append(input,el('span',text));guide.append(label);input.onchange=()=>counter.textContent=checks.filter(c=>c.checked).length+' of '+checks.length+' steps marked in this session (optional).';});
+    card.append(guide,counter,el('h3','If something goes wrong'),el('p',w.trouble),el('h3','Creative challenge'),el('p',w.challenge));
+    const quiz=el('fieldset'),feedback=el('p','','equip-feedback');feedback.setAttribute('aria-live','polite');quiz.append(el('legend',w.quiz.q));
+    w.quiz.options.forEach((text,index)=>{const l=el('label',undefined,'equip-task'),input=el('input');input.type='radio';input.name='quiz-'+w.id;l.append(input,el('span',text));quiz.append(l);input.onchange=()=>feedback.textContent=(index===w.quiz.answer?'That fits. ':'Try another choice. ')+(index===w.quiz.answer?w.quiz.why:'Think about the goal rather than the technology.');});
+    card.append(el('h3','Check your understanding'),quiz,feedback,el('h3','Save what you learned'),el('p',w.evidence));
+    const note=el('textarea');note.maxLength=1800;note.placeholder='One choice, artifact reference or short reflection…';labeled(card,w.reflection,note);
+    const target=el('select');const criteria=modules[w.module][7].split('|');criteria.forEach((text,index)=>target.add(new Option(text,index)));labeled(card,code(w.module)+' — choose evidence competency',target);
+    const buttons=el('div',undefined,'row screen-only'),add=el('button','Add reflection to Academy evidence');add.type='button';
+    const link=el('a','Open '+studioPlace(w.route),'pill');link.href=studioLink(w.route);
+    const moduleLink=el('a','Open '+code(w.module),'pill');moduleLink.href='#module-'+w.module;moduleLink.onclick=()=>{byId('module-'+w.module).open=true;};
+    const msg=el('p','','equip-feedback');msg.setAttribute('role','status');
+    add.onclick=()=>{
+      if(!note.value.trim()){msg.textContent='Add a short reflection or artifact reference first.';return;}
+      const index=Number(target.value),field=byId('evidence-'+w.module+'-'+index);
+      const next=[field.value.trim(),'['+w.title+'] '+note.value.trim()].filter(Boolean).join('\n');
+      if(next.length>4000){msg.textContent='That evidence note is full. Shorten it in the module before adding this reflection.';return;}
+      field.value=next;field.dispatchEvent(new Event('input'));
+      note.value='';msg.textContent=PREVIEW?'Added to sample evidence; no Studio data changed.':blocked?'Added locally; another tab saved first. Export your edits before reloading.':'Added to Academy evidence. Check the save status above. Your skill rating has not been changed.';
+    };
+    buttons.append(add,moduleLink,link);card.append(buttons,msg);container.append(card);
+  });
+}
+if(PREVIEW){
+  document.addEventListener('click',e=>{const a=e.target.closest('a');if(a&&/^\/(#|edit|projects)/.test(a.getAttribute('href')||'')){e.preventDefault();status('Studio links are disabled in this offline preview.');}});
+}
+
+await start();
+</script><script src="/project-bar.js"></script></body></html>

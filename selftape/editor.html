@@ -1,0 +1,1828 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Studio Edit · Home Acting &amp; Production Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:var(--text);font:16px/1.5 system-ui,sans-serif}header{border-bottom:1px solid var(--line);padding:6px 16px}.studio-nav{gap:4px 14px}.studio-nav a{display:inline-flex;align-items:center;min-height:44px}.studio-nav a[aria-current=page]{color:var(--text);font-weight:700;text-decoration:none;border-bottom:3px solid var(--accent)}a{color:var(--link)}main{max-width:1280px;margin:auto;padding:24px}h1{font-size:clamp(1.9rem,5vw,3rem);margin:.2em 0}h2{font-size:1.2rem;margin:0 0 12px}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:20px}.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px 0;min-width:0}.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}button,input,select{font:inherit;border-radius:7px;border:1px solid var(--line);background:var(--field);color:var(--text);min-height:42px;padding:.45rem .7rem}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}button.primary{background:var(--accent);color:var(--c-accent-ink);font-weight:700}label{display:block;font-weight:600;margin:10px 0}label input,label select{display:block;width:100%}video{width:100%;max-height:52vh;background:#080b10;border-radius:8px}p{margin:.5rem 0}.quiet{color:var(--muted)}.list{display:grid;gap:8px;max-height:360px;overflow:auto}.asset{border-bottom:1px solid var(--line);padding:9px 0;overflow-wrap:anywhere}.clip{border:1px solid var(--line);border-radius:8px;padding:10px;margin:8px 0;overflow-wrap:anywhere}.timing{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#status{position:sticky;top:0;background:var(--bg);padding:8px;z-index:2}#timeline{display:flex;min-height:46px;gap:4px;overflow-x:auto;margin:10px 0}.segment{min-width:44px;border-radius:5px;background:color-mix(in srgb,var(--c-accent-2) 40%,var(--c-panel));color:var(--c-ink);padding:7px;text-align:center;white-space:nowrap}.asset button{min-height:36px}@media(max-width:760px){.layout{grid-template-columns:1fr}main{padding:14px}.timing{grid-template-columns:1fr 1fr}}:focus-visible{outline:3px solid var(--accent);outline-offset:2px}[hidden]{display:none!important}
+/* Timeline editing controls */
+#timeline{min-height:84px;gap:4px;align-items:stretch;padding:3px}
+.segment{display:flex;flex-direction:column;justify-content:flex-end;position:relative;min-width:84px;flex-basis:0;overflow:hidden;padding:0;background:color-mix(in srgb,var(--c-accent-2) 28%,var(--c-panel));text-align:left;min-height:76px}
+.segment img{width:100%;height:47px;object-fit:cover;background:var(--c-field);pointer-events:none}
+.segment span{display:block;overflow:hidden;text-overflow:ellipsis;padding:3px 6px;font-size:.8rem;pointer-events:none}
+.segment[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:-2px}
+.segment.drop-target{box-shadow:inset 4px 0 var(--accent)}
+.clip.selected{border-color:var(--accent)}
+.scrub{width:100%;min-width:0;accent-color:var(--accent);padding:0;cursor:ew-resize}
+.trim-tools{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.trim-tools label{margin:4px 0;font-size:.88rem}
+.trim-rail{height:12px;background:var(--c-field);border:1px solid var(--c-line);border-radius:4px;position:relative;margin:4px 0;overflow:hidden}
+.trim-window{position:absolute;height:100%;background:var(--c-accent);border-radius:3px}
+.trim-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#previewCard:fullscreen,#previewCard.expanded{background:var(--bg);padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:auto}
+#previewCard.expanded{position:fixed;inset:0;z-index:20;margin:0;border:0;border-radius:0}
+#previewCard:fullscreen video,#previewCard.expanded video{height:76vh;max-height:76vh;width:100%;max-width:100%;object-fit:contain}
+@media(max-width:760px){.trim-controls{grid-template-columns:1fr}.segment{min-width:94px}}
+.audio-mixer{border:1px solid var(--line);border-radius:10px;padding:12px;margin:14px 0}.audio-mixer h3{font-size:1rem;margin:12px 0 4px}.audio-strip{height:25px;background:var(--c-field);border:1px solid var(--line);border-radius:5px;position:relative;overflow:hidden;margin:5px 0}.audio-block{position:absolute;height:100%;background:color-mix(in srgb,var(--c-good) 35%,var(--c-panel));color:var(--c-ink);overflow:hidden;white-space:nowrap;font-size:.76rem;padding:2px 4px}.audio-block.effect{background:color-mix(in srgb,var(--c-accent-2) 40%,var(--c-panel))}.audio-row{border-top:1px solid var(--line);padding:8px 0}.audio-row .timing{grid-template-columns:repeat(3,minmax(0,1fr))}.audio-mixer select{max-width:100%}.audio-mixer input{min-width:0}
+@media(max-width:760px){.audio-row .timing{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stage{position:relative;width:100%;--preview-h:52vh;scroll-margin:90px 0}#previewCard:fullscreen .stage,#previewCard.expanded .stage{--preview-h:76vh}.stage video{display:block;margin:auto}.overlay{position:absolute;inset:0;pointer-events:none;overflow:hidden}.overlay div{position:absolute;left:0;right:0;text-align:center;white-space:pre}.overlay span{display:inline-block;color:#fff;background:rgba(0,0,0,.6);line-height:1.15;font-family:"Segoe UI",Arial,sans-serif}.overlay .title span{font-weight:700}
+.text-tools{border:1px solid var(--line);border-radius:10px;padding:12px;margin:14px 0}.text-block{background:color-mix(in srgb,var(--c-accent) 35%,var(--c-panel))}.fader{position:absolute;background:#000;pointer-events:none;opacity:0}.lane-cut{position:absolute;top:0;bottom:0;width:2px;background:var(--accent);opacity:.7;z-index:1}.text-tools textarea{display:block;width:100%;font:inherit;border-radius:7px;border:1px solid var(--line);background:var(--field);color:var(--text);padding:.45rem .7rem;resize:vertical}
+/* Phones with an edit open (UI review 11): the picture stays on top with the tool tabs, one tool shows at a
+   time, and Save and Export sit in a bar above the Studio menu. Desktop and the no-edit start screen are unchanged. */
+.tool-tabs{display:none}
+@media(max-width:710px){
+ body.editing main>h1,body.editing main>h1+p,body.editing .action-note,body.editing #previewCard>h2,body.editing .preview-help{display:none}
+ body.editing .layout>div{display:contents}
+ body.editing #previewCard{position:sticky;top:0;z-index:5;margin:0 -14px;border-radius:0;border-width:0 0 1px;padding:6px 14px 0;box-shadow:0 8px 14px rgba(0,0,0,.35)}
+ body.editing .stage{--preview-h:25vh}body.editing #player{max-height:25vh}
+ body.editing #previewLabel,body.editing #sequencePosition,body.editing #sequenceClock,body.editing #audioPreviewStatus{margin:2px 0;font-size:.85rem}
+ body.editing #previewLabel:empty,body.editing #sequencePosition:empty,body.editing #sequenceClock:empty,body.editing #audioPreviewStatus:empty{display:none}
+ body.editing #previewCard .row{gap:6px}body.editing #previewCard .row button{min-height:40px;padding:.25rem .55rem;font-size:.9rem}
+ body.editing .tool-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;margin:6px -14px 0;border-top:1px solid var(--line)}
+ .tool-tabs button{min-height:44px;border:0;border-radius:0;background:transparent;color:var(--muted);font-weight:600;padding:0;border-bottom:3px solid transparent}
+ .tool-tabs button[aria-pressed=true]{color:var(--text);border-bottom-color:var(--accent)}
+ body.editing[data-tool=cut] [data-tool]:not([data-tool~=cut]),body.editing[data-tool=titles] [data-tool]:not([data-tool~=titles]),
+ body.editing[data-tool=sound] [data-tool]:not([data-tool~=sound]),body.editing[data-tool=media] [data-tool]:not([data-tool~=media]),
+ body.editing[data-tool=edits] [data-tool]:not([data-tool~=edits]){display:none!important}
+ body.editing .action-bar{position:fixed;left:0;right:0;bottom:var(--nav-h,calc(56px + env(safe-area-inset-bottom)));z-index:15;margin:0;padding:6px 14px 8px;background:var(--panel);border-top:1px solid var(--line);box-shadow:0 -6px 12px rgba(0,0,0,.3)}
+ body.editing .action-bar button{flex:1}
+ body.editing .action-bar #status{position:static;flex-basis:100%;padding:0;font-size:.88rem;line-height:1.35;max-height:2.7em;overflow:hidden;background:transparent}
+ body.editing main{padding-bottom:calc(var(--nav-h,56px) + 130px)!important}
+ body.editing #editor{border:0;background:transparent;padding:0;margin-top:8px}
+}
+@media(max-width:710px){body.editing #layerCanvas{max-height:25vh!important}body.editing[data-tool=cut]:has(#vloPanel[open]) #previewCard:not(.expanded):not(:fullscreen){position:static}body.editing:has(#vloPanel[open]) #vloPanel button{scroll-margin:15vh 0}}
+body.vlo-primary #timeline,body.vlo-primary #legacyCutHelp,body.vlo-primary #vloPanel>summary,body.vlo-primary #split{display:none!important}
+body.vlo-primary #vloPanel{display:block;border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+body.vlo-primary #vloPanel iframe{display:block;border-radius:7px;background:var(--field)}
+body.vlo-primary #vloPanel button{min-height:44px}body.vlo-primary #clipInspector{margin:12px 0}
+body.vlo-primary #editor [data-tool=cut]>h2{font-size:1.2rem}
+/* The Vlo timeline does these itself: trim, split, order and scrub. The slider stays for keyboard users. */
+body.vlo-primary .trim-tools,body.vlo-primary .clip-inout,body.vlo-primary .clip-order,body.vlo-primary #clips .clip:not(.selected){display:none!important}
+body.vlo-primary #playhead:not(:focus-visible){position:absolute;opacity:0;pointer-events:none;height:1px;min-height:0;width:1px}
+@media(max-width:710px){body.vlo-primary.editing #editor>[data-tool=cut]{display:flex;flex-direction:column}body.vlo-primary.editing #editor>[data-tool=cut]>h2{display:none}body.vlo-primary.editing #editor>[data-tool=cut]>label:not([for=playhead]),body.vlo-primary.editing #editor>[data-tool=cut]>details:not(#vloPanel){order:1}}
+@media(max-width:710px){body.vlo-primary #vloPanel{padding:6px}body.vlo-primary #vloPanel iframe{height:240px!important}}
+/* Laptop (body.laptop, set by layout() for a mouse and a window of at least 1000 x 500 with Vlo on): the picture and one
+   tool side by side, and the timeline with Save always in reach along the bottom. Phones and tablets never get the class. */
+#shortcutHelp,#duplicateClip{display:none}
+body.laptop{--tl:min(clamp(170px,31vh,320px),calc(100px + 62px * var(--tracks,1)));--dock:calc(var(--tl) + 98px);--side:clamp(380px,34vw,500px);--card-h:calc(100vh - var(--head-h,64px) - var(--dock) - 12px)}
+body.laptop>header{position:sticky;top:0;z-index:16;background:var(--bg);display:flex;align-items:center;gap:12px;padding:4px 16px}
+body.laptop>header nav.vp-areas{flex:1;width:auto;padding:3px}body.laptop>header nav.vp-areas a,body.laptop>header .vp-local :is(a,button){min-height:36px}body.laptop>header .vp-local{margin:0;flex-wrap:nowrap}
+body.laptop main{max-width:none;padding:0 16px calc(var(--dock) + 4px)}
+body.laptop main>h1,body.laptop main>h1+p,body.laptop .action-note,body.laptop #previewCard>h2,body.laptop .preview-help{display:none}
+body.laptop .layout{grid-template-columns:minmax(0,1fr) var(--side);grid-template-rows:50px auto auto auto 1fr;column-gap:16px;row-gap:0;padding-top:6px}
+body.laptop .layout>div{display:contents}
+body.laptop .layout>div>[data-tool=media]{grid-area:2/2}body.laptop .layout>div>[data-tool=edits]{grid-area:3/2}
+body.laptop #editor{grid-area:4/2;border:0;background:transparent;box-shadow:none;padding:0}
+body.laptop .layout>div>.card{margin:0}
+body.laptop #previewCard{grid-area:1/1/-1/2;align-self:start}
+body.laptop #previewCard:not(.expanded):not(:fullscreen){position:sticky;top:calc(var(--head-h,64px) + 6px);z-index:5;height:var(--card-h);padding:10px;display:grid;grid-template-columns:minmax(0,1fr) 176px;grid-template-rows:auto auto auto auto 1fr;column-gap:12px}
+body.laptop #previewCard:not(.expanded):not(:fullscreen) .stage{grid-area:1/1/-1/2;--preview-h:calc(var(--card-h) - 24px)}
+body.laptop #previewCard:not(.expanded):not(:fullscreen) :is(#player,#layerCanvas){max-height:var(--preview-h)!important}
+body.laptop #previewCard:not(.expanded):not(:fullscreen)>:is(p,.row){grid-column:2}
+body.laptop #previewCard:not(.expanded):not(:fullscreen)>p{margin:0 0 4px;font-size:.8rem;line-height:1.3;overflow-wrap:anywhere;max-height:3.9em;overflow:hidden}
+body.laptop #previewCard:not(.expanded):not(:fullscreen) #sequenceClock,body.laptop #previewCard>p:empty{display:none}
+body.laptop #previewCard:not(.expanded):not(:fullscreen)>.row{display:grid;gap:5px;margin-bottom:4px}
+body.laptop #previewCard:not(.expanded):not(:fullscreen)>.row button{min-height:34px;padding:.15rem .5rem;font-size:.86rem}
+body.laptop #previewCard:not(.expanded):not(:fullscreen) .tool-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:absolute;top:-7px;left:calc(100% + 17px);width:var(--side);height:50px;padding-top:6px;background:var(--bg);border-bottom:1px solid var(--line)}
+body.laptop .tool-tabs button{min-height:43px;border:0;border-radius:0;background:transparent;color:var(--muted);font-weight:600;padding:0;border-bottom:3px solid transparent}
+body.laptop .tool-tabs button[aria-pressed=true]{color:var(--text);border-bottom-color:var(--accent)}
+body.laptop[data-tool=cut] [data-tool]:not([data-tool~=cut]),body.laptop[data-tool=titles] [data-tool]:not([data-tool~=titles]):not([data-tool=cut]),
+body.laptop[data-tool=sound] [data-tool]:not([data-tool~=sound]):not([data-tool=cut]),body.laptop[data-tool=media] [data-tool]:not([data-tool~=media]):not([data-tool=cut]),
+body.laptop[data-tool=edits] [data-tool]:not([data-tool~=edits]):not([data-tool=cut]),body.laptop:not([data-tool=cut]) #editor>[data-tool=cut]>:not(#vloPanel,#undoRow){display:none!important}
+body.laptop .list{max-height:none}
+body.laptop #vloPanel{position:fixed;left:0;right:0;bottom:0;z-index:12;height:var(--dock);margin:0;padding:28px 16px 0;border-width:1px 0 0;border-radius:0;background:var(--panel);box-shadow:0 -6px 12px rgba(0,0,0,.3)}
+body.laptop #vloPanel>p.quiet:not(#vloStatus){display:none}
+body.laptop #vloPanel>.row{display:inline-flex;flex-wrap:nowrap;gap:6px;vertical-align:middle}
+body.laptop #vloPanel button{min-height:36px;padding:.2rem .6rem;font-size:.86rem;white-space:nowrap}
+body.laptop #duplicateClip{display:inline-block}body.laptop #shortcutHelp{display:block;margin:12px 0}
+.effects details{border-top:1px solid var(--line);margin-top:8px;padding-top:4px}.effects summary{min-height:36px;display:list-item;line-height:36px;font-weight:600}.effects summary small{font-weight:400;color:var(--muted)}
+.effects label{display:block;margin:6px 0}.effects label output{float:right;color:var(--muted)}.effects input[type=range]{width:100%;padding:0;accent-color:var(--accent)}.effects .pair{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+#shortcutHelp dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:8px 0}#shortcutHelp dd{margin:0}#shortcutHelp dt{font-weight:600}
+body.laptop #vloStatus{display:inline-block;vertical-align:middle;margin:0 0 0 10px;font-size:.8rem;line-height:1.25;max-width:calc(100vw - 1130px);max-height:2.5em;overflow:hidden}
+body.laptop #vloPanel iframe{height:var(--tl)!important;margin-top:6px}
+body.laptop #vloSource{font-size:.75rem;line-height:18px}
+body.laptop #status{position:fixed;top:auto;color:var(--c-ink,var(--text));left:16px;right:16px;bottom:calc(var(--dock) - 27px);z-index:13;height:24px;padding:0;background:transparent;font-size:.86rem;line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.laptop #undoRow{position:fixed;right:262px;bottom:calc(var(--dock) - 65px);z-index:13;flex-wrap:nowrap;gap:6px}body.laptop #undoRow button{min-height:36px;padding:.2rem .6rem;font-size:.86rem}
+body.laptop .action-bar{position:fixed;right:16px;bottom:calc(var(--dock) - 65px);z-index:13;margin:0;flex-wrap:nowrap}
+body.laptop .action-bar button{min-height:36px;padding:.2rem .8rem;font-size:.9rem}
+/* Laptop tools: one at a time, side by side, so the panel seldom has to scroll. */
+.asset .dl{display:inline-flex;align-items:center;min-height:28px}@media(pointer:coarse){.effects details>summary{min-height:44px;line-height:44px}.asset .dl,.clip-order,#clipInspector>summary,#legacyShelf>summary,#characterAnimation>summary,#shortcutHelp>summary{min-height:44px!important;min-width:44px}#clipInspector>summary,#legacyShelf>summary,#characterAnimation>summary,#shortcutHelp>summary{line-height:44px}.asset button,body.editing #previewCard .row button{min-height:44px}}
+#cutTools,#foldTimeline{display:none}.effects .tool-body{display:contents}
+body.laptop #cutTools{display:flex;gap:4px;margin:6px 0 4px}
+body.laptop #cutTools button{position:relative;flex:1 1 auto;min-height:32px;padding:0 4px;font-size:.8rem;font-weight:600;border-radius:7px}
+body.laptop #cutTools button[aria-pressed=true]{background:var(--accent);color:var(--c-accent-ink,var(--bg));border-color:var(--accent)}
+body.laptop #cutTools button[data-used]::after{content:"";position:absolute;top:3px;right:3px;width:6px;height:6px;border-radius:50%;background:currentColor}
+body.laptop #editor>[data-tool=cut]>h2,body.laptop #editor>[data-tool=cut]>label[for=playhead],body.laptop #clipInspector>summary,body.laptop #characterAnimation>summary,body.laptop #shortcutHelp>summary,body.laptop .effects summary,
+body.laptop .layout>div>[data-tool]>h2,body.laptop #editor>[data-tool]>h2,body.laptop .audio-mixer>p.quiet:not([id]),body.laptop .text-tools>p.quiet{display:none}
+body.laptop[data-cut=film] [data-cut]:not([data-cut=film]),body.laptop[data-cut=clip] [data-cut]:not([data-cut~=clip]),body.laptop[data-cut=picture] [data-cut]:not([data-cut~=picture]),body.laptop[data-cut=green] [data-cut]:not([data-cut~=green]),body.laptop[data-cut=speed] [data-cut]:not([data-cut~=speed]),
+body.laptop[data-cut=fades] [data-cut]:not([data-cut~=fades]),body.laptop[data-cut=color] [data-cut]:not([data-cut~=color]),body.laptop[data-cut=markers] [data-cut]:not([data-cut~=markers]),body.laptop[data-cut=more] [data-cut]:not([data-cut=more]){display:none!important}
+body.laptop #editor :is(label,summary){font-size:.82rem}body.laptop #editor label{margin:0}
+body.laptop #editor :is(input:not([type=range]),select,textarea){min-height:32px;padding:3px 8px;font-size:.86rem;margin:2px 0 0;width:100%}
+body.laptop #editor input[type=range]{height:18px;min-height:18px;margin:2px 0 0}
+body.laptop :is(#editor,.layout>div>[data-tool]) .row button:not(#cutTools button,#vloPanel button,#undoRow button,#actionBar button){min-height:32px;padding:2px 9px;font-size:.8rem}
+body.laptop :is(#editor,.layout>div>[data-tool]) .row{gap:5px}body.laptop #editor p.quiet{margin:4px 0;font-size:.78rem;line-height:1.35}
+body.laptop #editor>[data-tool=cut]>label[data-cut=film]{display:grid;grid-template-columns:70px 1fr;align-items:center;margin:4px 0}
+body.laptop #clipInspector{margin:0!important;border:0;padding:0}body.laptop .clip{border:0;padding:0;margin:0;background:transparent}
+body.laptop .clip>b{display:block;font-size:.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.laptop .clip{display:flex;flex-wrap:wrap;gap:3px 6px;align-items:center}body.laptop .clip>*{order:2;flex:0 0 100%;margin:0}body.laptop .clip>b{order:0}
+body.laptop .clip>:is(.row,button){order:1;flex:0 0 auto;min-height:32px}body.laptop .clip>button{padding:2px 9px;font-size:.8rem}
+body.laptop #editor .timing[data-cut=clip] label{display:flex;align-items:center;gap:8px;white-space:nowrap}body.laptop #editor .timing[data-cut=clip]{grid-template-columns:repeat(2,minmax(0,1fr))}body.laptop #editor .timing[data-cut=fades]{grid-template-columns:1fr 1fr}
+/* The timeline folds away to give the picture and the tool its room. */
+body.laptop #vloPanel #foldTimeline{display:block;position:fixed;right:16px;bottom:calc(var(--dock) - 26px);z-index:14;min-height:26px;padding:0 10px;font-size:.78rem;border-radius:7px}body.laptop #status{right:130px}
+body.laptop.tl-folded{--dock:74px}body.laptop.tl-folded #vloPanel{overflow:hidden}body.laptop.tl-folded :is(#vloFrame,#vloSource){visibility:hidden}
+body.laptop .effects details{border:0;margin:0;padding:0}
+body.laptop .effects .tool-body{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px 10px;align-items:end}
+body.laptop .effects .tool-body>*{grid-column:1/-1}body.laptop .effects .pair{display:contents}body.laptop .effects .tool-body p{margin:0}
+body.laptop .effects .tool-body label{white-space:nowrap;overflow:hidden}
+body.laptop [data-effect=picture] .tool-body>:is(.row,label:has(select)){grid-column:span 6;order:-1}body.laptop [data-effect=picture] .tool-body>label:has([type=range]),body.laptop [data-effect=picture] .place label{grid-column:span 4}body.laptop [data-effect=picture] .edges label{grid-column:span 3}
+body.laptop [data-effect=color] .tool-body>label{grid-column:span 8}body.laptop [data-effect=color] .tool-body>.row{grid-column:span 4;order:-1}body.laptop [data-effect=color] .tool-body>label:has(select){order:-2}body.laptop [data-effect=color] .pair label{grid-column:span 6}
+body.laptop [data-effect=markers] .tool-body{display:flex;flex-wrap:wrap}
+.places{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;scroll-snap-type:x proximity}.places button{flex:0 0 84px;padding:3px;display:grid;gap:3px;justify-items:center;scroll-snap-align:start}.places img{width:76px;height:100px;object-fit:cover;border-radius:6px}.places span{font-size:.75rem;line-height:1.2;overflow:hidden;max-width:76px;max-height:2.4em;overflow-wrap:anywhere}.places button[aria-pressed=true]{outline:3px solid var(--accent);outline-offset:-1px}.places button:not(:has(img)){align-content:center}body.laptop .places button{min-height:112px!important}
+body.laptop #editor .timing{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px;margin:4px 0;align-items:end}body.laptop #editor .audio-row .timing{grid-template-columns:repeat(4,minmax(0,1fr))}
+body.laptop :is(.audio-mixer,.text-tools,.layout>div>[data-tool].card){border:0;background:transparent;box-shadow:none;padding:6px 0 0;margin:0}
+body.laptop .audio-mixer>label{display:grid;grid-template-columns:150px 90px;align-items:center}
+body.laptop .audio-mixer h3{float:left;width:112px;margin:7px 0 0;font-size:.86rem}body.laptop .audio-mixer>.audio-strip{margin:6px 0 4px 118px;height:22px}
+body.laptop .audio-mixer>.row{clear:both;flex-wrap:nowrap}body.laptop .audio-mixer>.row select{flex:1;min-width:0;width:auto}body.laptop .audio-mixer>.row button{white-space:nowrap}
+body.laptop #textLane{margin:0 0 5px}body.laptop .text-tools textarea{resize:vertical;height:44px}
+body.laptop .fold{border:1px solid var(--line);border-radius:7px;padding:4px 8px;margin:5px 0 0}
+body.laptop .fold>b{display:block;cursor:pointer;font-size:.84rem;line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body.laptop .fold>b::before{content:"▸ "}body.laptop .fold.open>b::before{content:"▾ "}
+body.laptop .fold>b::after{content:attr(data-note);font-weight:400;color:var(--muted)}body.laptop .fold:not(.open)>:not(b){display:none}
+body.laptop .text-tools .fold>.quiet{display:none}body.laptop .text-tools .fold>label:has(textarea){font-size:0!important}
+body.laptop .text-tools .fold .row{flex-wrap:nowrap;white-space:nowrap}body.laptop #editor .text-tools .fold .row button{padding:2px 5px!important;font-size:.72rem!important}
+body.laptop [data-effect=crossfade] .tool-body>label:has(select){display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px}
+body.laptop .layout>div>[data-tool] .asset{display:flex;align-items:center;gap:10px;padding:4px 0;margin:0}body.laptop .layout>div>[data-tool] .asset>b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.86rem}
+body.laptop .layout>div>[data-tool] .asset>p{margin:0;font-size:.78rem;white-space:nowrap}body.laptop .layout>div>[data-tool] .asset>.row{flex-wrap:nowrap;margin:0}body.laptop .layout>div>[data-tool] .asset a{font-size:0}body.laptop .layout>div>[data-tool] .asset a::after{content:"Download";font-size:.8rem}
+body.laptop .row:has(>[data-own-sound]){flex-wrap:wrap!important}body.laptop .row>:is(#musicChoice,#effectsChoice){flex:1 0 200px!important;min-width:200px!important;max-width:none!important}
+@media(max-width:1180px){body.laptop #vloPanel>.row{gap:4px}body.laptop #vloPanel button{padding:.2rem .4rem;font-size:.8rem}body.laptop #vloStatus{display:none}body.laptop #undoRow{right:252px}body.laptop #cutTools{gap:3px}body.laptop #cutTools button{padding:0 3px;font-size:.72rem}body.laptop [data-effect=picture] .tool-body>.row{flex-wrap:nowrap;white-space:nowrap}body.laptop [data-effect=picture] .tool-body>.row button{padding:2px 6px!important;font-size:.72rem!important}
+body.laptop #editor [data-effect=picture] .edges label{font-size:.74rem}body.laptop .text-tools>.row{flex-wrap:nowrap;white-space:nowrap}body.laptop #editor .text-tools>.row button{padding:2px 5px!important;font-size:.72rem!important}body.laptop #editor .text-tools .fold .row{gap:3px}body.laptop #editor .text-tools .fold .row button{padding:2px 3px!important;font-size:.67rem!important}}
+@media(max-height:780px){body.laptop .text-tools{padding-top:2px}body.laptop .text-tools textarea{height:32px}body.laptop .fold{margin-top:3px;padding:2px 8px}body.laptop #textLane{height:20px;margin-bottom:3px}}
+/* Everything in the editor sits on paper (studio.css, 5): card colours throughout. */
+</style><script id="vp-look">try{var d=document.documentElement,c=document.cookie,m=/(?:^|; )vp_look=(\w+)/.exec(c),f=/(?:^|; )vp_fx=(\w+)/.exec(c);d.dataset.look=m?m[1]:'prompt_book';d.dataset.fx=f?f[1]:'on'}catch(e){}</script><link rel="stylesheet" href="/studio.css"></head>
+<body class="b-edit"><header><nav class="row studio-nav" aria-label="Studio"><a href="/#home">Home</a><a href="/projects">Projects</a><a href="/#scenes">Scenes</a><a href="/#takes">Takes</a><a href="/#make">Make</a><a href="/edit" aria-current="page">Edit</a><a href="/#library">Library</a><a href="/academy">Academy</a></nav></header>
+<main><h1>Studio Edit</h1><p class="quiet">Assemble a creative rough cut from existing Studio videos. Original media is never edited or replaced. Use CapCut for advanced editing whenever you prefer.</p>
+<div id="status" role="status">Loading Studio media…</div>
+<div class="layout"><div>
+<section class="card" id="previewCard"><h2>Preview</h2><div class="stage"><video id="player" controls playsinline preload="metadata"></video><canvas id="layerCanvas" hidden aria-label="Combined timeline preview" style="display:block;max-width:100%;max-height:52vh;margin:auto;background:black"></canvas><div id="fader" class="fader" aria-hidden="true"></div><div id="overlay" class="overlay" aria-hidden="true"></div></div><p id="previewLabel" class="quiet" role="status">Choose a video below, or open a saved edit.</p><div class="row"><button id="playSequence" class="primary" disabled>Play sequence</button><button id="stopSequence" disabled>Stop preview</button><button id="playFromHead" disabled>Play from playhead</button><button id="expandPreview">Full-screen preview</button></div><p id="sequencePosition" class="quiet"></p><p id="sequenceClock" class="quiet"></p><p id="audioPreviewStatus" class="quiet" role="status"></p><p class="quiet preview-help">Sequence preview joins the selected sections in order without exporting. The finished MP4 is the definitive rendered result.</p>
+<div class="tool-tabs" aria-label="Edit tools"><button type="button" data-show="cut">Cut</button><button type="button" data-show="titles">Titles</button><button type="button" data-show="sound">Sound</button><button type="button" data-show="media">Media</button><button type="button" data-show="edits">Edits</button></div></section>
+<section class="card" data-tool="media"><h2>Media library</h2><div class="row"><button id="refresh">Refresh library</button></div><div id="assets" class="list"></div></section>
+</div><div>
+<section class="card" data-tool="edits"><h2>Saved edits</h2><div class="row"><button id="new" class="primary">New edit</button><button id="reload">Refresh saved edits</button></div><div id="saved" class="list"></div><details id="legacyShelf" hidden><summary>Earlier edits · review and import</summary><p class="quiet">Import a copy into Vlo when you need an earlier edit.</p><div id="legacySaved" class="list"></div></details></section>
+<section id="editor" class="card" hidden><div data-tool="cut"><h2>Cut sequence</h2><div id="cutTools" role="group" aria-label="Clip tools"></div><label data-cut="film">Title<input id="title" maxlength="80"></label><label data-cut="film">Framing<select id="format"><option value="vertical">Vertical · 720 × 1280</option><option value="landscape">Landscape · 1280 × 720</option></select></label>
+<p id="duration" class="quiet" data-cut="film"></p><p id="cutIssue" role="status" style="color:var(--accent)"></p><div class="row" id="undoRow"><button id="undo" disabled>Undo</button><button id="redo" disabled>Redo</button><button id="split" disabled>Split at playhead</button></div>
+<div id="timeline" aria-label="Clip sequence"></div>
+<details id="vloPanel" hidden><summary>Vlo timeline</summary>
+<p class="quiet">Tap a clip, then drag it to move it or drag its edges to trim. Scissors split it at the playhead.</p>
+<button id="vloRestore" type="button" hidden>Restore unsaved changes</button>
+<div class="row" aria-label="Vlo cut controls"><button type="button" data-vlo="earlier">Move earlier</button><button type="button" data-vlo="later">Move later</button><button type="button" data-vlo="remove">Remove clip</button><button type="button" data-vlo="pack">Close gaps</button><button type="button" data-vlo="overlay">Overlay clip</button><button type="button" data-vlo="mute">Mute track</button><button type="button" id="duplicateClip" title="Ctrl+D">Duplicate clip</button></div>
+<p id="vloStatus" role="status" class="quiet"></p><iframe id="vloFrame" title="Vlo editing timeline" style="width:100%;height:340px;border:0"></iframe><button id="foldTimeline" type="button" aria-controls="vloFrame">Hide timeline</button><a id="vloSource" href="/vlo/source.zip" class="quiet" hidden>Vlo source and license</a></details>
+<label for="playhead">Sequence playhead <output id="headTime">0.00 s</output></label><input id="playhead" class="scrub" type="range" min="0" max="0" step="any" value="0" disabled>
+<p class="quiet" id="legacyCutHelp">Drag the playhead to preview a frame. Drag a clip onto another clip to reorder, or use its arrow buttons. Split at the playhead to create two editable sections.</p>
+<details id="characterAnimation" data-cut="more" hidden><summary>Animate a character</summary><p class="quiet">Choose a ready character and use the selected speech clip. Save the edit before generating. Review the result before replacing the original clip.</p>
+<div class="row"><label>Character<select id="animateCharacter"></select></label><label>Background<select id="animateBackground"></select></label></div>
+<div class="row"><button id="animateStart">Generate character shot</button><button id="animateCancel" hidden>Cancel generation</button><button id="animateAccept" hidden>Accept and replace selected clip</button><button id="animateRetry" hidden>Retry status</button></div>
+<p id="animateStatus" role="status" class="quiet"></p><video id="animateReview" controls playsinline hidden></video><div class="row"><a href="/#library">Manage characters and backgrounds</a><a href="/#make">Open cartoons</a></div></details><details id="clipInspector" data-cut="clip green picture speed fades color markers" open><summary>Clip properties</summary><div id="clips"></div></details>
+<details id="shortcutHelp" data-cut="more"><summary>Keyboard shortcuts</summary><dl><dt>Space</dt><dd>Play or pause</dd><dt>← →</dt><dd>Move one frame; hold Shift for one second</dd><dt>Home, End</dt><dd>Go to the start or end</dd><dt>S</dt><dd>Split the selected clip at the playhead</dd><dt>M</dt><dd>Add a marker at the playhead</dd><dt>Delete</dt><dd>Remove the selected clip</dd><dt>Ctrl+D</dt><dd>Duplicate the selected clip</dd><dt>Ctrl+C, Ctrl+V</dt><dd>Copy a clip, then paste it after the selected one</dd><dt>Ctrl+Z, Ctrl+Y</dt><dd>Undo, redo</dd><dt>Ctrl+S</dt><dd>Save the edit</dd></dl></details></div>
+<section class="audio-mixer" aria-label="Audio mixer" data-tool="sound">
+<h2>Audio mixer</h2><p class="quiet">Dialogue controls all sound already recorded in the video clips. Add music or sound effects at the playhead, or bring in your own file.</p>
+<label>Dialogue volume (%)<input id="dialogueVolume" type="number" min="0" max="100" step="5" value="100"></label>
+<h3>Music</h3><div id="musicLane" class="audio-strip" aria-label="Music placement"></div><div class="row"><select id="musicChoice" aria-label="Choose music"></select><button id="listenMusic" type="button">Listen</button><button data-own-sound="music" type="button" aria-label="Add my own music">Add my own</button><button id="addMusic" type="button">Add at playhead</button></div><div id="musicTracks"></div>
+<h3>Sound effects</h3><div id="effectsLane" class="audio-strip" aria-label="Sound effect placement"></div><div class="row"><select id="effectsChoice" aria-label="Choose sound effect"></select><button id="listenEffect" type="button">Listen</button><button data-own-sound="effects" type="button" aria-label="Add my own sound">Add my own</button><button id="addEffect" type="button">Add at playhead</button></div><div id="effectsTracks"></div>
+<input id="soundFile" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg" aria-label="Choose a sound file" hidden><audio id="auditionPlayer" controls preload="metadata" hidden style="width:100%"></audio><p id="audioLibraryStatus" class="quiet"></p><p id="audioIssue" role="status" style="color:var(--accent)"></p>
+</section>
+<section class="text-tools" aria-label="Titles, captions and credits" data-tool="titles">
+<h2>Titles, captions and credits</h2><p class="quiet">Text is drawn into the exported MP4 in one readable style: white letters on a dark band. Keep captions short so they can be read on a phone. Emoji can't be drawn yet.</p>
+<div id="textLane" class="audio-strip" aria-label="Text placement"></div>
+<div class="row"><button id="addTitle" type="button">Add title at playhead</button><button id="addCaption" type="button">Add caption at playhead</button><button id="addCredits" type="button">Add credits at end</button></div>
+<div id="textItems"></div><p id="textIssue" role="status" style="color:var(--accent)"></p>
+</section>
+<div class="row action-bar" id="actionBar"><button id="save" class="primary">Save edit</button><button id="export">Export saved edit</button></div><p class="quiet action-note">Export creates a new creative MP4. The Studio job queue handles rendering; it does not change your casting copies.</p><div id="outputs" data-tool="edits"></div></section>
+</div></div></main>
+<script type="module">
+const $=id=>document.getElementById(id);
+const CUT_LIMIT=600;   // seconds; MAX_SECONDS in pipeline/studio_edit.py is the check that counts
+const askSure=o=>window.vpConfirm?window.vpConfirm(o):Promise.resolve(confirm(o.body?o.title+' '+o.body:o.title));   // the Studio's own dialog (project-bar.js)
+const make=(tag,text)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;return n};
+const media=p=>'/media/'+p.split('/').map(encodeURIComponent).join('/');
+let places=[],assets=[],audioAssets=[],saved=[],heldForCasting=0,current=null,changed=false,busy=false,previewSource=null,sequence=null,frameToken=null;
+const sourceLengths=new Map(),pendingLengths=new Map();
+const audioLengths=new Map(),audioPending=new Map();
+const AUDIO_LIMITS={music:1,effects:6};
+let previewAudio=[];
+function defaultMix(){return {dialogue:1,music:[],effects:[]}}
+function mixPlan(){return current?.plan.audio||defaultMix()}
+function ensureMix(){return current.plan.audio||(current.plan.audio=defaultMix())}
+function tracksOf(mix){return [...(mix.music||[]),...(mix.effects||[])]}
+// Seconds on the timeline; an optional length repeats the Source In–Out section to fill it.
+function placedLength(t){return t.length??(t.end-t.start)}
+function audioDurationFor(source){
+ if(audioLengths.has(source))return Promise.resolve(audioLengths.get(source));
+ if(audioPending.has(source))return audioPending.get(source);
+ const el=make('audio');el.preload='metadata';
+ const p=new Promise(resolve=>{
+  let done=false;const finish=d=>{if(done)return;done=true;clearTimeout(timer);el.onloadedmetadata=el.onerror=null;el.removeAttribute('src');el.load();resolve(Number.isFinite(d)&&d>0?d:null)};
+  const timer=setTimeout(()=>finish(null),10000);el.onloadedmetadata=()=>finish(el.duration);el.onerror=()=>finish(null);el.src=media(source);
+ }).then(d=>{if(audioPending.get(source)===p){audioPending.delete(source);audioLengths.set(source,d);refreshAudioBounds()}return d});
+ audioPending.set(source,p);return p;
+}
+function audioTrackIssue(t,kind){
+ if(!audioAssets.some(a=>a.source===t.source&&a.kind===kind))return 'Audio source unavailable.';
+ const length=placedLength(t),d=audioLengths.get(t.source);
+ if(![t.at,t.start,t.end,length,t.volume,t.fadeIn,t.fadeOut].every(Number.isFinite)||t.at<0||t.start<0||t.end-t.start<.1-1e-9||length<.1-1e-9||t.end>36000||t.at+length>duration()+1e-9)return 'Audio must fit inside the cut, and its section and play time must each be at least 0.1 seconds.';
+ if(t.volume<0||t.volume>1||t.fadeIn<0||t.fadeOut<0||t.fadeIn+t.fadeOut>length+1e-9)return 'Volume must be 0–100%, and combined fades must fit inside the track.';
+ if(Number.isFinite(d)&&(t.start>=d||t.end>d+.015))return 'Audio trim exceeds its source duration.';
+ return '';
+}
+function audioMixIssue(){
+ if(!current?.plan.audio)return '';
+ const m=mixPlan();if(!Number.isFinite(m.dialogue)||m.dialogue<0||m.dialogue>1)return 'Dialogue volume must be 0–100%.';
+ for(const kind of Object.keys(AUDIO_LIMITS)){
+  if(m[kind].length>AUDIO_LIMITS[kind])return 'Too many '+kind+' tracks.';
+  for(let i=0;i<m[kind].length;i++){const issue=audioTrackIssue(m[kind][i],kind);if(issue)return (kind==='music'?'Music':'Effect '+(i+1))+': '+issue}
+ }
+ return '';
+}
+function checkingAudio(){return !!current?.plan.audio&&tracksOf(mixPlan()).some(t=>audioAssets.some(a=>a.source===t.source)&&!audioLengths.has(t.source))}
+function refreshAudioBounds(){
+ if(!current)return;
+ $('audioIssue').textContent=audioMixIssue()||(checkingAudio()?'Checking audio source durations…':'');
+ for(const row of audioRows){
+  const d=audioLengths.get(row.track.source),section=row.track.end-row.track.start,length=placedLength(row.track);
+  row.meta.textContent=(Number.isFinite(d)?'Source duration: '+d.toFixed(2)+' s':audioLengths.has(row.track.source)?'Browser could not read this duration; Studio checks the source on save.':'Checking source duration…')
+   +(section>0&&length>section+1e-6?' · Repeats the In–Out section about '+(length/section).toFixed(1)+' times':'');
+ }
+ sync();
+}
+let audioRows=[];
+function drawAudio(){
+ if(!current)return;
+ const m=mixPlan(),total=duration();audioRows=[];
+ $('dialogueVolume').value=String(m.dialogue*100);
+ for(const kind of Object.keys(AUDIO_LIMITS)){
+  const choice=$(kind+'Choice'),list=$(kind+'Tracks'),lane=$(kind+'Lane'),old=choice.value;
+  choice.replaceChildren();list.replaceChildren();lane.replaceChildren();
+  const choices=audioAssets.filter(a=>a.kind===kind);
+  const empty=make('option',choices.length?'Choose '+(kind==='music'?'music':'sound effect'):'No audio files available');empty.value='';choice.append(empty);
+  for(const a of choices){const option=make('option',a.title);option.value=a.source;choice.append(option)}
+  choice.value=choices.some(a=>a.source===old)?old:'';
+  m[kind].forEach((track,i)=>{
+   const name=audioAssets.find(a=>a.source===track.source)?.title||'Unavailable audio';
+   const block=make('div',name);block.className='audio-block'+(kind==='effects'?' effect':'');
+   block.style.left=(total?Math.max(0,Math.min(100,100*track.at/total)):0)+'%';
+   block.style.width=(total?Math.max(0,Math.min(100,100*placedLength(track)/total)):0)+'%';
+   // Separate rows for overlaps so effects remain visible.
+   if(kind==='effects'){lane.style.height=Math.max(25,m[kind].length*25)+'px';block.style.top=(i*25)+'px';block.style.height='25px'}
+   lane.append(block);
+   const card=make('div');card.className='audio-row';card.append(make('b',name));
+   const meta=make('p');meta.className='quiet';card.append(meta);audioRows.push({track,meta});
+   const buttons=make('div');buttons.className='row';
+   buttons.append(btn('Move to playhead',()=>{if(!remember())return;track.at=head;dirty();drawAudio()}),
+    btn('Fill to end of cut',()=>{
+     // Plays from its timeline position to the end of the cut, repeating the In–Out section if the sound is shorter.
+     const d=audioLengths.get(track.source),room=total-track.at;
+     if(room<.1){status('Move this audio earlier: it needs at least 0.1 seconds before the end of the cut.');return}
+     if(!remember())return;if(Number.isFinite(d)&&track.end>d)track.end=d;track.length=room;
+     track.fadeIn=Math.min(track.fadeIn,room);track.fadeOut=Math.min(track.fadeOut,room-track.fadeIn);dirty();drawAudio()}),
+    btn('Remove',()=>{if(!remember())return;ensureMix()[kind].splice(i,1);dirty();drawAudio()}));
+   const download=make('a','Download audio for CapCut');if(choices.some(a=>a.source===track.source)){download.href=media(track.source)+'?dl=1';buttons.append(download)}card.append(buttons);
+   const timing=make('div');timing.className='timing';
+   for(const [key,label,max] of [['at','On timeline (s)',CUT_LIMIT],['start','Source In (s)',36000],['end','Source Out (s)',36000],['length','Plays for (s)',CUT_LIMIT],['volume','Volume (%)',100],['fadeIn','Fade in (s)',CUT_LIMIT],['fadeOut','Fade out (s)',CUT_LIMIT]]){
+    const l=make('label',label),input=make('input');input.type='number';input.min=0;input.max=max;input.step='any';input.value=key==='volume'?track[key]*100:key==='length'?placedLength(track):track[key];
+    input.onchange=()=>{if(!Number.isFinite(input.valueAsNumber)||!remember())return;track[key]=key==='volume'?input.valueAsNumber/100:input.valueAsNumber;dirty();drawAfter(drawAudio)};l.append(input);timing.append(l);
+   }
+   card.append(timing);list.append(card);
+   const id=kind+i,only=m.music.length+m.effects.length===1;fold(card,openSound===id||only&&openSound!=='none',' · '+track.at.toFixed(1)+' s · '+Math.round(track.volume*100)+'%',()=>{openSound=card.classList.contains('open')?'none':id;drawAudio()});if(choices.some(a=>a.source===track.source))audioDurationFor(track.source);
+  });
+  if(kind==='effects'&&!m[kind].length)lane.style.height='25px';
+  choice.onchange=sync;
+ }
+ $('audioLibraryStatus').textContent=audioAssets.length?'Audio source In/Out are separate from its position on the sequence.':'No sounds yet. Add your own file above.';
+ refreshAudioBounds();
+}
+async function addAudio(kind){
+ const choice=$(kind+'Choice'),source=choice.value,opened=current;
+ if(!opened||busy||!source||mixPlan()[kind].length>=AUDIO_LIMITS[kind]||duration()-head<.1)return;
+ const at=head;const d=await audioDurationFor(source);
+ if(current!==opened||busy||mixPlan()[kind].length>=AUDIO_LIMITS[kind])return;
+ const length=Math.min(duration()-at,Number.isFinite(d)?d:1);
+ if(length<.1){status('Audio is too short or the playhead is at the end.');return}
+ if(!remember())return;
+ ensureMix()[kind].push({source,at,start:0,end:length,volume:kind==='music'?.2:.5,fadeIn:0,fadeOut:0});openSound=kind+(ensureMix()[kind].length-1);
+ dirty();drawAudio();
+}
+function stopAudition(){
+ const el=$('auditionPlayer');el.pause();el.hidden=true;el.removeAttribute('src');el.load();
+}
+function listenAudio(kind){
+ const source=$(kind+'Choice').value;if(busy||!audioAssets.some(a=>a.source===source))return;
+ stopSequence();const el=$('auditionPlayer');el.hidden=false;el.src=media(source);$('player').onplay=stopAudition;
+ el.play().catch(()=>status('Press Play in the audio player to listen.'));
+}
+function fadeGain(t,time){
+ const local=time-t.at,length=placedLength(t);
+ if(local<0||local>=length)return 0;
+ return t.volume*Math.min(1,t.fadeIn>0?local/t.fadeIn:1,t.fadeOut>0?(length-local)/t.fadeOut:1);
+}
+function stopAudio(release=false){
+ for(const row of previewAudio){row.attempt++;row.el.pause();row.playing=false;if(release){row.el.onloadedmetadata=row.el.onerror=null;row.el.removeAttribute('src');row.el.load()}}
+ if(release)previewAudio=[];
+}
+function loadPreviewAudio(run){
+ stopAudio(true);$('audioPreviewStatus').textContent='';
+ for(const t of tracksOf(run.mix)){
+  const el=make('audio');el.preload='auto';el.volume=0;
+  const row={el,t,playing:false,failed:false,attempt:0};
+  el.onerror=()=>{if(sequence===run){row.failed=true;$('audioPreviewStatus').textContent='An audio source could not be previewed. Check the saved export.'}};
+  el.onloadedmetadata=()=>{if(sequence===run)syncPreviewAudio(run,head,!!run.playing)};
+  previewAudio.push(row);el.src=media(t.source);
+ }
+}
+function syncPreviewAudio(run,time,playing){
+ if(sequence!==run)return;
+ for(const row of previewAudio){
+  const {el,t}=row,local=time-t.at,length=placedLength(t),section=t.end-t.start;
+  if(row.failed||!playing||local<0||local>=length||!Number.isFinite(el.duration)){if(row.playing){row.attempt++;el.pause();row.playing=false}continue}
+  if(row.playing&&el.ended)row.playing=false;          // a repeated section that reached the file's end restarts below
+  const target=t.start+(section>0?local%section:0);
+  try{
+   el.volume=Math.max(0,Math.min(1,fadeGain(t,time)));
+   if(!row.playing||Math.abs(el.currentTime-target)>Math.min(.18,section/2))el.currentTime=Math.min(target,el.duration);
+   if(!row.playing){row.playing=true;const attempt=++row.attempt;el.play().catch(()=>{if(sequence===run&&attempt===row.attempt){row.failed=true;row.playing=false;$('audioPreviewStatus').textContent='Browser blocked audio preview. Check volume/permissions or watch the finished export.'}})}
+  }catch(e){row.failed=true;el.pause();$('audioPreviewStatus').textContent='Audio preview is unavailable on this device. Export to hear the mix.'}
+ }
+}
+
+// Phase 5 text overlays. Limits, wrapping and placement mirror pipeline/studio_edit.py exactly.
+const TEXT_SIZES={small:.045,medium:.065,large:.095},TEXT_WRAP={small:30,medium:21,large:14};
+const TEXT_ROLES={title:'Title',caption:'Caption',credits:'Credits'},TEXT_LIMIT=20,TEXT_CHARS=300,TEXT_LINES=8,TEXT_MIN=.5;
+const TEXT_MOVES={left:'Slide in from the left',right:'Slide in from the right',rise:'Drift up slowly',roll:'Roll up the screen'},SLIDE=.6;
+const FRAME={vertical:[720,1280],landscape:[1280,720]};
+let textRows=[];
+function textItems(){return current?.plan.text||[]}
+function normalizeText(s){return String(s).replace(/\r\n?/g,'\n').replace(/\t/g,' ').split('\n').map(l=>l.replace(/ +/g,' ').replace(/^ | $/g,'')).join('\n').replace(/^\n+|\n+$/g,'')}
+function wrapText(text,size){
+ const limit=TEXT_WRAP[size],lines=[];
+ for(const raw of text.split('\n')){
+  let line='';
+  for(let word of raw.split(' ')){
+   while(word.length>limit){if(line){lines.push(line);line=''}lines.push(word.slice(0,limit));word=word.slice(limit)}
+   if(!line)line=word;else if(line.length+1+word.length<=limit)line+=' '+word;else{lines.push(line);line=word}
+  }
+  lines.push(line);
+ }
+ return lines;
+}
+function textItemIssue(t){
+ if('move' in t&&!TEXT_MOVES[t.move]||!TEXT_ROLES[t.role]||!['top','middle','bottom'].includes(t.position)||!TEXT_SIZES[t.size])return 'Choose a role, position and size.';
+ const text=normalizeText(t.text);
+ if(text.length<1||text.length>TEXT_CHARS||!/\S/.test(text))return 'Use 1–'+TEXT_CHARS+' characters.';
+ if(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u2028\u2029\ufeff\ud800-\udfff]/.test(text))return 'Remove emoji or control characters; they can’t be drawn into the video yet.';
+ if(wrapText(text,t.size).length>TEXT_LINES)return 'Too many lines for this size. Shorten it or choose a smaller size.';
+ if(!Number.isFinite(t.at)||!Number.isFinite(t.duration)||t.at<0||t.duration<TEXT_MIN-1e-9||t.at+t.duration>duration()+1e-9)return 'Must last at least '+TEXT_MIN+' s and fit inside the cut.';
+ return '';
+}
+function textIssue(){
+ const items=textItems();if(items.length>TEXT_LIMIT)return 'Use at most '+TEXT_LIMIT+' text items.';
+ for(let i=0;i<items.length;i++){const issue=textItemIssue(items[i]);if(issue)return 'Text '+(i+1)+': '+issue}
+ return '';
+}
+function textCoverage(item){
+ const clips=current?.plan.clips||[],total=duration(),end=item.at+item.duration,hit=[];let offset=0;
+ clips.forEach((c,i)=>{const next=offset+clipLength(c);if(item.at<next-1e-9&&end>offset+1e-9)hit.push(i+1);offset=next});
+ const whole=item.at<=1e-9&&end>=total-1e-9;
+ const which=whole?'covers the whole edit':!hit.length?'outside the cut':'appears during '+(hit.length===1?'clip '+hit[0]:'clips '+hit[0]+'–'+hit[hit.length-1]);
+ return 'Shows '+item.at.toFixed(2)+'–'+end.toFixed(2)+' s of the '+total.toFixed(2)+' s edit · '+which+'.';
+}
+function addText(role){
+ if(!current||busy||textItems().length>=TEXT_LIMIT)return;
+ const total=duration(),want=role==='title'?3:role==='credits'?4:2;
+ const at=role==='credits'?Math.max(0,total-want):head,length=Math.min(want,total-at);
+ if(length<TEXT_MIN){status('Move the playhead earlier: text needs at least '+TEXT_MIN+' seconds.');return}
+ if(!remember())return;
+ (current.plan.text||(current.plan.text=[])).push({role,text:TEXT_ROLES[role],at,duration:length,position:role==='caption'?'bottom':'middle',size:role==='title'?'large':'medium'});
+ openText=current.plan.text.length-1;dirty();drawText();
+}
+// A box that is done has its list drawn again. The next box, or a button, may be under her finger by then: it waits until the press lands
+// (and is done just before that press does its work), nobody is interrupted while typing, and the box she is in now is given back to her.
+let held=false,typing=false,drawTimer=0;const drawLater=new Set();
+for(const e of ['pointerdown','pointerup','pointercancel'])addEventListener(e,()=>{held=e==='pointerdown'},true);
+for(const e of ['input','change','focusout'])addEventListener(e,x=>{typing=e==='input'&&/^(text|number|textarea)$/.test(x.target.type||'')},true);
+function drawWaiting(){
+ clearTimeout(drawTimer);const todo=[...drawLater];drawLater.clear();if(!todo.length)return;
+ const on=document.activeElement,box=on&&on.closest('#textItems,#musicTracks,#effectsTracks,#clips'),all=()=>[...$(box.id).querySelectorAll('input,textarea,select,button')],i=box?all().indexOf(on):-1;
+ todo.forEach(draw=>draw());
+ if(i>=0&&!on.isConnected)all()[i]?.focus({preventScroll:true});
+}
+function drawAfter(draw){
+ const go=()=>{if(held||typing)drawTimer=setTimeout(go,held?30:200);else drawWaiting()};
+ drawLater.add(draw);clearTimeout(drawTimer);drawTimer=setTimeout(go);
+}
+addEventListener('click',drawWaiting,true);
+function drawText(){
+ if(!current)return;
+ const list=$('textItems'),lane=$('textLane'),total=duration(),items=textItems();
+ list.replaceChildren();lane.replaceChildren();textRows=[];
+ lane.style.height=Math.max(25,items.length*25)+'px';
+ // Clip boundaries, so it is clear which clips each item covers.
+ let edge=0;for(const c of (current.plan.clips||[]).slice(0,-1)){edge+=clipLength(c);const mark=make('div');mark.className='lane-cut';mark.style.left=(total?100*edge/total:0)+'%';lane.append(mark)}
+ items.forEach((item,i)=>{
+  const block=make('div',TEXT_ROLES[item.role]||'Text');block.className='audio-block text-block';
+  block.style.left=(total?Math.max(0,Math.min(100,100*item.at/total)):0)+'%';block.style.width=(total?Math.max(0,Math.min(100,100*item.duration/total)):0)+'%';
+  block.style.top=(i*25)+'px';block.style.height='25px';lane.append(block);
+  const card=make('div');card.className='audio-row';card.append(make('b',(i+1)+'. '+(TEXT_ROLES[item.role]||'Text')));
+  const area=make('textarea');area.rows=2;area.maxLength=TEXT_CHARS;area.value=item.text;area.setAttribute('aria-label','Text '+(i+1)+' words');
+  area.onchange=()=>{if(area.value===item.text||!remember())return;item.text=area.value;dirty();drawAfter(drawText)};
+  const words=make('label','Words');words.append(area);card.append(words);
+  const timing=make('div');timing.className='timing';
+  for(const [key,label] of [['at','Starts at (s)'],['duration','Shows for (s)']]){
+   const l=make('label',label),n=make('input');n.type='number';n.min=key==='duration'?TEXT_MIN:0;n.max=CUT_LIMIT;n.step='any';n.value=item[key];
+   n.onchange=()=>{if(!Number.isFinite(n.valueAsNumber)||!remember()){n.value=item[key];return}item[key]=n.valueAsNumber;dirty();drawAfter(drawText)};l.append(n);timing.append(l);
+  }
+  for(const [key,label,options] of [['role','Role',Object.entries(TEXT_ROLES)],['position','Position',[['top','Top'],['middle','Middle'],['bottom','Bottom']]],['size','Size',[['small','Small'],['medium','Medium'],['large','Large']]]]){
+   const l=make('label',label),s=make('select');for(const [value,name] of options){const o=make('option',name);o.value=value;s.append(o)}s.value=item[key];
+   s.onchange=()=>{if(!remember()){s.value=item[key];return}item[key]=s.value;dirty();drawAfter(drawText)};l.append(s);timing.append(l);
+  }
+  if(current.plan.schemaVersion){
+   const l=make('label','Movement'),s=make('select');s.append(new Option('Still',''));for(const [value,name] of Object.entries(TEXT_MOVES))s.append(new Option(name,value));s.value=item.move||'';
+   s.onchange=()=>{if(!remember()){s.value=item.move||'';return}if(s.value)item.move=s.value;else delete item.move;dirty();drawAfter(drawText);if(!cutIssue()&&!checkingBounds())playSequence(Math.max(0,item.at-.2),true)};l.append(s);timing.append(l);
+  }
+  card.append(timing);
+  const warning=make('p');warning.setAttribute('role','status');warning.style.color='var(--accent)';warning.textContent=textItemIssue(item);
+  const buttons=make('div');buttons.className='row';
+  const place=(at,length)=>{if(length<TEXT_MIN-1e-9){status('The edit is too short: text needs at least '+TEXT_MIN+' seconds.');return}if(!remember())return;item.at=at;item.duration=length;dirty();drawText()};
+  buttons.append(btn('Move to playhead',()=>place(head,Math.min(item.duration,total-head))),
+   btn('Whole edit',()=>place(0,total)),
+   btn('Stretch to end',()=>place(item.at,total-item.at)),
+   btn('Move to end',()=>{const length=Math.min(item.duration,total);place(total-length,length)}),
+   btn('Remove',()=>{if(!remember())return;current.plan.text.splice(i,1);dirty();drawText()}));
+  const span=make('p',textCoverage(item));span.className='quiet';
+  card.append(span,buttons,warning);list.append(card);
+  fold(card,openText===i||items.length===1&&openText!==-2,' · '+item.at.toFixed(1)+' s · '+item.text.split('\n')[0].slice(0,60),()=>{openText=card.classList.contains('open')?-2:i;drawText()});textRows.push({item,area,warning,span});
+ });
+ $('textIssue').textContent=textIssue();drawOverlay();sync();
+}
+function drawOverlay(){
+ const box=$('overlay'),fader=$('fader'),video=sequence?.layered?$('layerCanvas'):$('player');box.replaceChildren();fader.style.opacity='0';box.style.clipPath='';
+ if(!sequence||!current)return;
+ const W=video.clientWidth,H=video.clientHeight;if(!(W>0&&H>0))return;
+ // Fade to/from black sits under the text, as in the export.
+ const point=locate(current.plan.clips,head);
+ if(point&&!sequence.layered){const c=current.plan.clips[point.index];Object.assign(fader.style,{left:(video.offsetLeft||0)+'px',top:(video.offsetTop||0)+'px',width:W+'px',height:H+'px',opacity:String(1-clipFade(c,point.sourceTime-c.start))})}
+ if(!textItems().length)return;
+ const [fw,fh]=FRAME[current.plan.format]||FRAME.vertical,scale=Math.min(W/fw,H/fh);
+ const left=(video.offsetLeft||0)+(W-fw*scale)/2,top=(video.offsetTop||0)+(H-fh*scale)/2;
+ for(const item of textItems()){
+  if(textItemIssue(item)||head<item.at||head>=item.at+item.duration)continue;
+  const size=Math.round(Math.min(fw,fh)*TEXT_SIZES[item.size]),step=Math.round(size*1.35),lines=wrapText(normalizeText(item.text),item.size),block=step*lines.length;
+  const y0={top:Math.round(fh*.08),middle:Math.round((fh-block)/2),bottom:Math.round(fh*(fh>fw?.84:.90))-block}[item.position];
+  // Moving text follows the export's arithmetic (text_place in studio_edit.py) and is cut off at the frame's edge.
+  let dx=0,dy=0;if(item.move){
+   const t=head-item.at,away=Math.pow(1-Math.min(1,t/Math.min(SLIDE,item.duration/2)),2)*fw;
+   if(item.move==='left')dx=-away;else if(item.move==='right')dx=away;
+   else if(item.move==='rise')dy=fh*.06*(1-2*t/item.duration);else dy=fh-y0-t/item.duration*(fh+block);
+   const outer=box.getBoundingClientRect();box.style.clipPath=`inset(${top}px ${outer.width-left-fw*scale}px ${outer.height-top-fh*scale}px ${left}px)`;
+  }
+  lines.forEach((line,j)=>{
+   if(!line)return;const row=make('div'),span=make('span',line);row.className=item.role;
+   row.style.top=(top+(y0+dy+j*step)*scale)+'px';row.style.left=(left+dx*scale)+'px';row.style.width=(fw*scale)+'px';
+   span.style.fontSize=(size*scale)+'px';span.style.padding='0 '+(Math.max(4,Math.round(size*.22))*scale)+'px';
+   row.append(span);box.append(row);
+  });
+ }
+}
+
+let clipRows=[],selected=-1,head=0,dragIndex=null,scrubbing=false;
+let undoStack=[],redoStack=[],baseline=null;
+const thumbCache=new Map(),thumbPending=new Map();
+let thumbQueue=Promise.resolve();
+function planKey(plan){return JSON.stringify(plan)}
+function resetHistory(savedPlan){
+ undoStack=[];redoStack=[];baseline=savedPlan?planKey(savedPlan):null;
+ head=0;selected=current?.plan.clips.length?0:-1;dragIndex=null;scrubbing=false;
+}
+function snapshot(){return {plan:structuredClone(current.plan),selected,head}}
+function remember(){
+ if(!current||busy)return false;
+ undoStack.push(snapshot());if(undoStack.length>50)undoStack.shift();
+ redoStack=[];return true;
+}
+function restoreHistory(from,to){
+ if(!current||busy||!from.length)return;
+ to.push(snapshot());const item=from.pop();
+ current.plan=item.plan;selected=item.selected;head=item.head;
+ dirty();drawEditor();
+}
+function clipLength(c){return Math.max(0,c.end-c.start)/(c.speed||1)}   // seconds on the timeline
+const MAX_FADE=3;
+// Picture/sound level (0–1) at a time inside a clip; mirrors the exported fade to/from black.
+function clipFade(c,local){
+ const length=clipLength(c),fi=c.fadeIn||0,fo=c.fadeOut||0;
+ return Math.max(0,Math.min(1,fi>0?local/fi:1,fo>0?(length-local)/fo:1));
+}
+function locate(clips,time){
+ if(!clips.length)return null;
+ const total=clips.reduce((n,c)=>n+clipLength(c),0);
+ const t=Math.max(0,Math.min(total,Number.isFinite(time)?time:0));let offset=0;
+ for(let i=0;i<clips.length;i++){
+  const length=clipLength(clips[i]);
+  if(t<offset+length||i===clips.length-1){
+   return {index:i,offset,sourceTime:clips[i].start+Math.max(0,Math.min(length,t-offset))*(clips[i].speed||1),time:t};
+  }
+  offset+=length;
+ }
+ return null;
+}
+function offsetOf(clips,index){return clips[index]?.at??clips.slice(0,index).reduce((n,c)=>n+clipLength(c),0)}
+function splitPoint(){
+ if(!current||current.plan.tracks||current.plan.clips.length>=12||cutIssue()||checkingBounds())return null;
+ const clips=current.plan.clips,point=locate(clips,head);
+ if(!point)return null;
+ const c=clips[point.index],at=point.sourceTime;
+ return at-c.start>=.1-1e-9&&c.end-at>=.1-1e-9?point:null;
+}
+function splitAtHead(){
+ const point=splitPoint();if(!point||!remember())return;
+ const clips=current.plan.clips,c=clips[point.index],at=point.sourceTime;
+ const left={...c,end:at},right={...c,start:at};
+ if('fadeIn' in c){left.fadeOut=0;left.fadeIn=Math.min(c.fadeIn,at-c.start);right.fadeIn=0;right.fadeOut=Math.min(c.fadeOut,c.end-at)}
+ clips.splice(point.index,1,left,right);
+ selected=point.index+1;dirty();drawClips();status('Clip split into two sections. Save edit to keep the change.');
+}
+function reorder(from,to){
+ const clips=current?.plan.clips||[];
+ if(!Number.isInteger(from)||!Number.isInteger(to)||from<0||to<0||from>=clips.length||to>=clips.length||from===to||!remember())return;
+ const [clip]=clips.splice(from,1);clips.splice(to,0,clip);
+ selected=to;head=offsetOf(clips,to);dirty();drawClips();
+}
+// Exact resume: each saved edit remembers its clip, playhead and tool on this device (vp.editPos.<id>), and opening
+// it again returns there. A clip that moved is found by its video; one that was removed falls back to the start.
+const posKey=id=>'vp.editPos.'+id;let posTimer=null;
+function savePos(){clearTimeout(posTimer);posTimer=null;if(!current?.id)return;const c=current.plan.clips[selected];
+ const into=c?head-offsetOf(current.plan.clips,selected):0;   // seconds into the clip, so a moved clip keeps its place
+ try{localStorage.setItem(posKey(current.id),JSON.stringify({into:Math.round(Math.max(0,into)*100)/100,clip:selected,source:c?.source??null,tool}))}catch{}}
+function keepPos(){if(current?.id&&!posTimer)posTimer=setTimeout(savePos,300)}
+globalThis.addEventListener?.('pagehide',()=>{if(posTimer)savePos()});
+function storedPos(item){
+ let p=null;try{p=JSON.parse(localStorage.getItem(posKey(item.id)))}catch{}
+ const clips=item.plan.clips;if(!p||typeof p!=='object'||!clips.length)return null;
+ const i=Number.isInteger(p.clip)&&clips[p.clip]?.source===p.source?p.clip:clips.findIndex(c=>c.source===p.source);
+ if(i<0)return null;
+ const into=Number.isFinite(p.into)&&p.into>=0?Math.min(p.into,clipLength(clips[i])):0;
+ return {clip:i,head:offsetOf(clips,i)+into,tool:typeof p.tool==='string'?p.tool:null};
+}
+function updateHead(time,index){
+ if(!current)return;keepPos();
+ head=Math.max(0,Math.min(duration(),Number.isFinite(time)?time:0));
+ if(Number.isInteger(index))selected=index;
+ const input=$('playhead');if(!scrubbing)input.value=String(head);
+ $('headTime').textContent=head.toFixed(2)+' / '+duration().toFixed(2)+' s';
+ if(vloReady&&vloPanel.open)vloSend('studio-vlo-head',{revision:vloVersion,head});
+ for(const node of $('timeline').children)node.setAttribute('aria-pressed',String(Number(node.dataset.index)===selected));
+ for(const row of clipRows)row.card.classList.toggle('selected',row.index===selected);
+ drawCutTools();
+ $('sequenceClock').textContent=sequence?'Edit time '+head.toFixed(2)+' of '+duration().toFixed(2)+' s. Text times use edit time; the player’s own clock counts within the current clip.':'';
+ drawOverlay();sync();
+}
+function thumbnailFor(source){
+ if(thumbCache.has(source))return Promise.resolve(thumbCache.get(source));
+ if(thumbPending.has(source))return thumbPending.get(source);
+ // One decoder at a time, only for selected timeline sources. Never written to disk.
+ const task=thumbQueue.then(()=>new Promise(resolve=>{
+  if(thumbPending.get(source)!==task){resolve(null);return}
+  const v=make('video');v.preload='auto';v.muted=true;let done=false;
+  const finish=img=>{
+   if(done)return;done=true;clearTimeout(timer);
+   v.onloadeddata=v.onerror=null;v.removeAttribute('src');v.load();resolve(img);
+  };
+  const timer=setTimeout(()=>finish(null),8000);
+  v.onloadeddata=()=>{
+   try{const canvas=make('canvas');canvas.width=144;canvas.height=81;
+    const ctx=canvas.getContext('2d');ctx.fillStyle='#101720';ctx.fillRect(0,0,144,81);
+    const scale=Math.min(144/v.videoWidth,81/v.videoHeight),w=v.videoWidth*scale,h=v.videoHeight*scale;
+    ctx.drawImage(v,(144-w)/2,(81-h)/2,w,h);finish(canvas.toDataURL('image/jpeg',.65));
+   }catch(e){finish(null)}
+  };
+  v.onerror=()=>finish(null);v.src=media(source);
+ })).then(img=>{
+  if(thumbPending.get(source)===task){
+   thumbPending.delete(source);if(thumbCache.size>=48)thumbCache.delete(thumbCache.keys().next().value);thumbCache.set(source,img);
+  }
+  return img;
+ });
+ thumbPending.set(source,task);thumbQueue=task.catch(()=>null);return task;
+}
+function durationFor(source){
+ if(sourceLengths.has(source))return Promise.resolve(sourceLengths.get(source));
+ if(pendingLengths.has(source))return pendingLengths.get(source);
+ const read=()=>new Promise(resolve=>{
+  const video=make('video');video.preload='metadata';let done=false;
+  const finish=d=>{
+   if(done)return;done=true;clearTimeout(timer);
+   video.onloadedmetadata=video.onerror=null;video.removeAttribute('src');video.load();
+   resolve(Number.isFinite(d)&&d>0?d:null);
+  };
+  const timer=setTimeout(()=>finish(null),10000);
+  video.onloadedmetadata=()=>finish(video.duration);
+  video.onerror=()=>finish(null);video.src=media(source);
+ });
+ const promise=read().then(d=>d??read()).then(d=>{   // slow Wi-Fi can miss the first try
+  if(pendingLengths.get(source)===promise){pendingLengths.delete(source);sourceLengths.set(source,d);fitAdded(source,d);sendVloLengths();refreshClipBounds()}
+  return d;
+ });
+ pendingLengths.set(source,promise);return promise;
+}
+function clipIssue(c){
+ if(!assets.some(a=>a.source===c.source))return 'Source unavailable.';
+ if(!Number.isFinite(c.start)||!Number.isFinite(c.end)||c.start<0||c.end-c.start<.1-1e-9||c.end>36000)return 'Set valid In and Out points, at least 0.1 seconds apart.';
+ if(!Number.isFinite(c.volume)||c.volume<0||c.volume>1)return 'Volume must be between 0 and 100%.';
+ if('fadeIn' in c||'fadeOut' in c){const fi=c.fadeIn??0,fo=c.fadeOut??0;if(![fi,fo].every(Number.isFinite)||fi<0||fo<0||fi>MAX_FADE||fo>MAX_FADE||fi+fo>clipLength(c)+1e-9)return 'Fades must be 0–'+MAX_FADE+' s each and fit inside the clip.'}
+ if(clipLength(c)<.1-1e-9)return 'Too short at this speed. Make the clip longer or slower.';
+ if(c.green?.behind&&!places.some(p=>p.file===c.green.behind))return 'The place behind the green screen isn’t in the Library any more. Choose another one.';
+ const d=sourceLengths.get(c.source);
+ if(Number.isFinite(d)&&(c.start>=d||c.end>d+.035))return 'Trim exceeds source duration. Adjust In/Out or choose Use full source.';
+ return '';
+}
+function cutIssue(){
+ const clips=current?.plan.clips||[];
+ if(current?.plan.tracks&&clips.some((clip,i)=>clips.slice(0,i).some(c=>c.track===clip.track&&Math.min(c.at+clipLength(c),clip.at+clipLength(clip))-Math.max(c.at,clip.at)>.0001)))return 'Clips on the same track cannot overlap.';
+ for(let i=0;i<clips.length;i++){const issue=clipIssue(clips[i]);if(issue)return 'Clip '+(i+1)+': '+issue}
+ if(duration()>CUT_LIMIT+1e-9)return 'This edit is longer than the 10-minute limit.';
+ return (current?.plan.audio?audioMixIssue():'')||textIssue();
+}
+function checkingBounds(){return (current?.plan.clips||[]).some(c=>assets.some(a=>a.source===c.source)&&!sourceLengths.has(c.source))||(current?.plan.audio?checkingAudio():false)}
+function refreshClipBounds(){
+ for(const row of clipRows){
+  const {clip,meta,warning,inputs,fit}=row;
+  const d=sourceLengths.get(clip.source),known=Number.isFinite(d);
+  meta.textContent=known?'Source duration: '+d.toFixed(3)+' s · '+(primaryVlo?'using '+clip.start.toFixed(2)+'–'+clip.end.toFixed(2)+' s.':'In/Out are times within this source.'):sourceLengths.has(clip.source)?'Browser could not read source duration. Studio checks the original file on save/export.':'Checking source duration…';
+  if(!assets.some(a=>a.source===clip.source))meta.textContent='Source unavailable.';
+  inputs.start.max=inputs.end.max=known?String(Math.min(d,36000)):'36000';
+  configureTrim(row);warning.textContent=clipIssue(clip);fit.disabled=!known||d<.1||!assets.some(a=>a.source===clip.source);
+ }
+ sync();
+}
+const status=m=>$('status').textContent=m;
+const btn=(label,fn)=>{const b=make('button',label);b.type='button';b.onclick=fn;return b};
+async function request(path,body){
+ const r=await fetch(path,body===undefined?{signal:AbortSignal.timeout?.(20000)}:{method:'POST',headers:{'Content-Type':'application/json','X-Studio-Editor':'1'},body:JSON.stringify(body)});
+ const data=await r.json();if(!r.ok)throw Error(data.error||'Studio request failed');return data;
+}
+function dirty(){if(sequence)stopSequence('Preview stopped — edit changed.');changed=baseline===null||planKey(current.plan)!==baseline;keepUnsaved();status(changed?(current.id&&primaryVlo&&!animating()?'Unsaved changes. They save by themselves in a moment.':'Unsaved changes — choose Save edit.'):'Matches saved edit.');sync();autosaveSoon()}
+// An edit that has been saved once keeps itself saved: a few quiet seconds after a change, without redrawing anything
+// she is using. Autosave never starts an export, and it waits while a clip is animating (accepting it needs that version).
+let autoTimer=null,autosaving=null;
+const animating=()=>!!current?.id&&(neuralJob?[neuralJob]:neuralJobs.filter(j=>j.edit===current.id)).some(j=>(j.revision??current.revision)===current.revision&&['queued','running','review'].includes(j.state??'queued'));
+function autosaveSoon(ms=4000){clearTimeout(autoTimer);autoTimer=changed&&current?.id&&primaryVlo?setTimeout(()=>{autosaving=autosave().finally(()=>{autosaving=null})},ms):null}
+async function autosave(){
+ if(!changed||!current?.id||!primaryVlo)return;
+ if(busy||autosaving||vloDraft||sequence||cutIssue()||checkingBounds()||animating()){autosaveSoon();return}   // it saves to the edit's own project, whichever project this tab shows
+ const at=current,sent=planKey(at.plan),kept=vloDraftKey(),linked=vloBaseline===vloPlanKey();
+ let got;try{got=await request('/api/editor/save',{id:at.id,revision:at.revision,plan:structuredClone(at.plan)})}
+ catch(e){if(current===at&&changed)status('Not saved yet: '+e.message+' Your changes are kept on this device. Choose Save edit to try again.');return}
+ const old=saved.find(x=>x.id===got.id);saved=[...saved.filter(x=>x.id!==got.id),{...got,exports:old?.exports||[],export_versions:old?.export_versions||{}}];
+ try{localStorage.removeItem(kept)}catch{}
+ if(current!==at){drawSaved();return}
+ const same=planKey(at.plan)===sent;at.revision=got.revision;baseline=sent;changed=!same;
+ if(linked&&same)vloBaseline=vloPlanKey();
+ keepUnsaved();sync();if(same){status('Saved.');drawSaved()}else autosaveSoon();
+}
+function sync(){const issue=cutIssue(),checking=checkingBounds();
+ const playable=!busy&&!!current?.plan.clips.length&&!issue&&!checking;
+ $('listenMusic').disabled=busy||!$('musicChoice').value;$('listenEffect').disabled=busy||!$('effectsChoice').value;
+ $('addMusic').disabled=busy||!current||!$('musicChoice').value||duration()-head<.1||mixPlan().music.length>=1;
+ $('addEffect').disabled=busy||!current||!$('effectsChoice').value||duration()-head<.1||mixPlan().effects.length>=6;
+ for(const id of ['addTitle','addCaption','addCredits'])$(id).disabled=busy||!current||textItems().length>=TEXT_LIMIT||duration()<TEXT_MIN;
+ $('duplicateClip').disabled=busy||!current?.plan.clips.length||current.plan.clips.length>=12;
+ $('undo').disabled=busy||!undoStack.length&&!vloDraft;$('redo').disabled=busy||!redoStack.length;
+ $('split').disabled=busy||!splitPoint();$('split').title='Position the playhead at least 0.1 s from either end of a clip; maximum 12 clips.';$('playhead').disabled=!playable;
+ $('playFromHead').disabled=!playable||head>=duration();$('cutIssue').textContent=issue||(checking?'Checking source durations…':shortNote());$('playSequence').disabled=busy||!current?.plan.clips.length||!!issue||checking;$('stopSequence').disabled=!sequence;{const why=current?.plan.clips.length?'':'Add a video first.';for(const id of ['playSequence','playFromHead'])$(id).title=$(id).disabled?why||issue||(checking?'Checking source durations…':'Move the playhead back first.'):'';$('stopSequence').title=sequence?'':'Nothing is playing.'}for(const id of ['editor','assets','saved'])$(id).inert=busy;for(const id of ['title','format','save','export','new','reload','refresh'])$(id).disabled=busy||(!current&&['title','format','save','export'].includes(id))||(id==='export'&&(changed||!current?.id||!current.plan.clips.length))||(['save','export'].includes(id)&&(!!issue||checking));}
+// Unsaved edit: the shared Save and continue / Stay here / Discard choice (project-bar.js); confirm() when it isn't loaded.
+function leaveThen(go){
+ if(!changed&&!vloDraft)return go();
+ if(!window.vpCanLeave){if(confirm('Discard unsaved changes to this edit?'))go();return}
+ window.vpCanLeave().then(ok=>{if(ok&&!busy)go()})
+}
+window.vpLeaveGuard={
+ pending:()=>changed||vloDraft,
+ blocked:()=>busy?'The studio is still saving or exporting this edit. Wait a moment, then try again.':'',
+ async save(){if(vloDraft&&!await applyVloDraft())return false;await $('save').onclick();return !changed&&!vloDraft},
+ failed:()=>(current&&cutIssue())||$('status').textContent,
+ what:()=>'This edit has changes that aren’t saved yet.',
+ discard(){if(sequence)stopSequence();changed=false;vloDraft=false;try{if(vloDraftKey())localStorage.removeItem(vloDraftKey())}catch{};status('Unsaved changes discarded.')}
+};
+function clearPlayerHandlers(){
+ const video=$('player');
+ video.onloadedmetadata=video.onseeked=video.ontimeupdate=video.onended=video.onerror=video.onplay=video.onpause=video.onwaiting=video.onplaying=video.onseeking=null;
+ if(frameToken!==null&&video.cancelVideoFrameCallback)video.cancelVideoFrameCallback(frameToken);
+ frameToken=null;
+}
+function stopSequence(message){
+ const video=$('player');
+ if(sequence?.layered){cancelAnimationFrame(sequence.raf);for(const entry of sequence.videos){entry.video.pause();entry.video.removeAttribute('src');entry.video.load()}$('layerCanvas').hidden=true;video.hidden=false}
+ sequence=null;stopAudio(true);stopAudition();clearPlayerHandlers();video.pause();video.volume=1;video.muted=false;
+ video.style.aspectRatio='';video.style.maxWidth='';$('sequencePosition').textContent='';$('sequenceClock').textContent='';
+ if(message)$('previewLabel').textContent=message;
+ drawOverlay();sync();
+}
+// The preview can be scrolled out of sight when a video is chosen from a list further down.
+function revealPreview(){
+ const stage=$('player').parentElement,box=stage?.getBoundingClientRect?.();
+ if(box&&(box.top<0||box.bottom>innerHeight))stage.scrollIntoView({block:'nearest'});
+}
+function showSource(source,start=0){
+ stopSequence();
+ previewSource=source;const a=assets.find(x=>x.source===source);$('previewLabel').textContent=a?.title||'Finished export';
+ const video=$('player');video.onloadedmetadata=()=>{video.currentTime=Math.min(start,video.duration||0)};
+ video.onerror=async()=>{
+  $('previewLabel').textContent='This video could not be played. You can try downloading it instead.';
+  // A page left open still lists its videos after the connection to the Studio is lost.
+  try{await fetch('/vlo/status',{cache:'no-store'})}catch{if(previewSource===source)$('previewLabel').textContent='The Studio can’t be reached. Check the connection, then press Preview again.'}
+ };
+ video.src=media(source);revealPreview();
+ video.play()?.catch(e=>{if(previewSource===source&&e.name==='NotAllowedError')$('previewLabel').textContent='Press play on the video to start it.'});
+}
+function playSequence(from=0,autoplay=true){
+ if(busy||!current?.plan.clips.length)return;
+ if(autoplay)revealPreview();
+ if(current.plan.tracks){playLayers(from,autoplay);return}
+ // Use a snapshot of the current sequence, not mutable inputs during playback.
+ const clips=current.plan.clips.map(c=>({...c}));
+ if(clips.some(c=>!assets.some(a=>a.source===c.source)||!Number.isFinite(c.start)||!Number.isFinite(c.end)||c.start<0||c.end<=c.start||!Number.isFinite(c.volume)||c.volume<0||c.volume>1)){
+  status('Choose available source videos and valid in/out points before previewing.');return;
+ }
+ stopSequence();previewSource=null;
+ const point=locate(clips,typeof from==='number'?from:0);
+ if(!point)return;
+ sequence={clips,index:point.index,initialSeek:point.sourceTime,autoplay,title:current.plan.title,format:current.plan.format,mix:structuredClone(mixPlan()),playing:false};
+ loadPreviewAudio(sequence);
+ updateHead(point.time,point.index);
+ sync();playSequenceClip(sequence);
+}
+// Picture and time effects. Names, limits and arithmetic mirror pipeline/studio_edit.py exactly.
+const SLIDERS=['brightness','contrast','saturation','warmth'],LUMA=[.2126,.7152,.0722];
+const LOOKS={none:[0,0,0,0],warm:[.05,.08,.1,.6],cool:[0,.1,-.1,-.6],vivid:[.05,.3,.45,.05],faded:[.12,-.35,-.3,.2],mono:[0,.2,-1,0],night:[-.4,.15,-.35,-.7]};
+const PICTURE=['speed','crossfade','join','crop','view','viewEnd','green','style','color'],hasEffects=c=>PICTURE.some(k=>k in c);
+function adjustment([brightness,contrast,saturation,warmth]){
+ const gain=1+.5*brightness,slope=1+.5*contrast,colour=1+saturation,shift=.5*(1-slope);
+ return [1+.2*warmth,1,1-.2*warmth].map((tint,i)=>[...[0,1,2].map(j=>tint*gain*slope*((1-colour)*LUMA[j]+(i===j?colour:0))),tint*shift]);
+}
+function colorMatrix(color){
+ const first=adjustment(LOOKS[color.look]),then=adjustment(SLIDERS.map(k=>color[k]));
+ return then.map(row=>[0,1,2,3].map(j=>Math.max(-2,Math.min(2,first.reduce((n,f,k)=>n+row[k]*f[j],0)+(j===3?row[3]:0)))));
+}
+// Green screen, transitions and finishes: the same sums as key_filter, finish and render_layers in studio_edit.py.
+const SPILL=.75,GLOW=.5,GRAIN=16,SEPIA=[[.42,.55,.11,.03],[.36,.5,.1,.01],[.28,.4,.1,-.01]],PLAIN=[[1,0,0,0],[0,1,0,0],[0,0,1,0]];
+const chroma=([r,g,b])=>[(-.148223*r-.290993*g+.439216*b)/255,(.439216*r-.367788*g-.071427*b)/255];
+const placePictures=new Map();
+function placePicture(file){
+ if(placePictures.has(file))return placePictures.get(file);
+ const img=make('img');placePictures.set(file,img);img.onload=()=>sequence?.refresh?.();img.onerror=()=>placePictures.delete(file);
+ const place=places.find(p=>p.file===file);img.src=media(file)+(place?'?v='+place.stamp:'');return img;
+}
+// One small WebGL pass colors a frame and takes a green screen out; it works in every browser, unlike canvas filters.
+let painter=null;
+function colored(film,box,w,h,weights,green){
+ const fw=film.videoWidth||film.width,fh=film.videoHeight||film.height;
+ if(painter===null){
+  const canvas=make('canvas'),gl=canvas.getContext('webgl',{premultipliedAlpha:false});painter=false;
+  if(gl){
+   const program=gl.createProgram();
+   for(const [type,code] of [[gl.VERTEX_SHADER,'attribute vec2 p;uniform vec4 box;varying vec2 at;void main(){at=box.xy+vec2(p.x,1.-p.y)*box.zw;gl_Position=vec4(p*2.-1.,0,1);}'],
+    [gl.FRAGMENT_SHADER,'precision highp float;varying vec2 at;uniform sampler2D film;uniform vec4 r,g,b,key;void main(){vec4 c=texture2D(film,at);if(key.w>0.){vec2 uv=vec2(dot(c.rgb,vec3(-.148223,-.290993,.439216)),dot(c.rgb,vec3(.439216,-.367788,-.071427)));c.a=clamp((distance(uv,key.xy)/1.41421356-key.z)/.06,0.,1.);c.g=min(c.g,.75*c.r+.25*c.b);}gl_FragColor=vec4(dot(r,c),dot(g,c),dot(b,c),c.a);}']]){
+    const shader=gl.createShader(type);gl.shaderSource(shader,code);gl.compileShader(shader);gl.attachShader(program,shader)}
+   gl.linkProgram(program);
+   if(gl.getProgramParameter(program,gl.LINK_STATUS)){
+    gl.useProgram(program);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),gl.STATIC_DRAW);
+    const p=gl.getAttribLocation(program,'p');gl.enableVertexAttribArray(p);gl.vertexAttribPointer(p,2,gl.FLOAT,false,0,0);
+    gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());for(const [k,v] of [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+    painter={canvas,gl,at:name=>gl.getUniformLocation(program,name)};
+    canvas.addEventListener('webglcontextlost',()=>{painter=null});
+   }
+  }
+ }
+ if(!painter){$('audioPreviewStatus').textContent='This browser can’t preview color or green screen changes. The export will have them.';return null}
+ const {canvas,gl,at}=painter,[x,y,cw,ch]=box;
+ w=Math.max(1,Math.min(1920,Math.round(w)));h=Math.max(1,Math.min(1920,Math.round(h)));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+ gl.viewport(0,0,w,h);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,film);
+ gl.uniform4f(at('box'),x/fw,y/fh,cw/fw,ch/fh);
+ gl.uniform4f(at('key'),...(green?[...chroma(green.key),.05+.16*green.strength,1]:[0,0,0,0]));
+ weights.forEach((row,i)=>gl.uniform4f(at('rgb'[i]),...row));gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+ return canvas;
+}
+// Draw one clip on the frame. `solid` also covers the picture beneath with this clip's black bars.
+function drawFrame(ctx,video,clip,local,alpha,solid){
+ const {width:w,height:h}=ctx.canvas,sw=video.videoWidth,sh=video.videoHeight,[left,top,right,bottom]=clip.crop||[0,0,0,0];
+ const x=Math.round(sw*left),y=Math.round(sh*top),cw=Math.max(2,Math.round(sw*(1-left-right))),ch=Math.max(2,Math.round(sh*(1-top-bottom)));
+ const one=clip.view||[1,0,0],two=clip.viewEnd||one,p=Math.min(1,Math.max(0,local/clipLength(clip))),[zoom,mx,my]=one.map((v,i)=>v+(two[i]-v)*p);
+ const scale=Math.min(w/cw,h/ch)*zoom,dw=cw*scale,dh=ch*scale,dx=w*(.5+mx)-dw/2,dy=h*(.5+my)-dh/2;
+ ctx.globalAlpha=alpha;
+ if(solid){ctx.beginPath();ctx.rect(0,0,w,h);ctx.rect(dx,dy,dw,dh);ctx.fill('evenodd')}
+ const tinted=(clip.color||clip.green)&&colored(video,[x,y,cw,ch],Math.min(cw,dw),Math.min(ch,dh),clip.color?colorMatrix(clip.color):PLAIN,clip.green);
+ if(tinted)ctx.drawImage(tinted,dx,dy,dw,dh);else ctx.drawImage(video,x,y,cw,ch,dx,dy,dw,dh);
+ ctx.globalAlpha=1;
+}
+// A frame-sized canvas, kept between frames. Small ones soften the glow; the others hold one finished clip.
+const sheets={};
+function sheet(name,w,h){const c=sheets[name]||(sheets[name]=make('canvas'));w=Math.round(w);h=Math.round(h);if(c.width!==w||c.height!==h){c.width=w;c.height=h}else c.getContext('2d').clearRect(0,0,w,h);return c}
+let grain=null,vignette=null;
+function finishFrame(layer,style){
+ const {width:w,height:h}=layer,ctx=layer.getContext('2d');
+ if(style==='dream'){
+  let from=layer;for(const [name,by] of [['half',2],['quarter',4],['soft1',12],['soft2',4],['soft3',1]]){const to=sheet(name,Math.floor(w/by),Math.floor(h/by)),c=to.getContext('2d');c.imageSmoothingEnabled=true;c.drawImage(from,0,0,to.width,to.height);from=to}
+  ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=GLOW;ctx.drawImage(from,0,0);ctx.restore();return;
+ }
+ const old=colored(layer,[0,0,w,h],w,h,SEPIA);if(old){ctx.clearRect(0,0,w,h);ctx.drawImage(old,0,0)}
+ if(!vignette||vignette.width!==w||vignette.height!==h){
+  vignette=make('canvas');vignette.width=w;vignette.height=h;const c=vignette.getContext('2d'),far=Math.hypot(w/2,h/2),g=c.createRadialGradient(w/2,h/2,0,w/2,h/2,far);
+  for(let k=0;k<=16;k++)g.addColorStop(k/16,`rgba(0,0,0,${1-Math.cos(Math.PI/4.6*k/16)**4})`);c.fillStyle=g;c.fillRect(0,0,w,h);
+ }
+ if(!grain){grain=make('canvas');grain.width=grain.height=256;const c=grain.getContext('2d'),d=c.createImageData(256,256);for(let k=0;k<d.data.length;k+=4){const v=(Math.random()-.5)*GRAIN;d.data[k]=d.data[k+1]=d.data[k+2]=v>0?255:0;d.data[k+3]=Math.abs(v)}c.putImageData(d,0,0)}
+ ctx.save();ctx.globalCompositeOperation='source-atop';ctx.drawImage(vignette,0,0);
+ const ox=Math.floor(Math.random()*256),oy=Math.floor(Math.random()*256);for(let x=-ox;x<w;x+=256)for(let y=-oy;y<h;y+=256)ctx.drawImage(grain,x,y);ctx.restore();
+}
+// One clip with everything on it. `move`: how far it is from its place, whether it whips past, and how white it is.
+function drawClip(ctx,video,clip,local,alpha,solid,move={}){
+ if(!clip.green&&!clip.style&&!move.x&&!move.white)return drawFrame(ctx,video,clip,local,alpha,solid);
+ const {width:w,height:h}=ctx.canvas,layer=sheet('layer',w,h),on=layer.getContext('2d');on.fillStyle='black';
+ const back=clip.green?.behind,img=back&&placePicture(back);
+ if(back){on.fillRect(0,0,w,h);if(img.complete&&img.naturalWidth){const k=Math.max(w/img.naturalWidth,h/img.naturalHeight),pw=img.naturalWidth*k,ph=img.naturalHeight*k;on.drawImage(img,(w-pw)/2,(h-ph)/2,pw,ph)}}
+ drawFrame(on,video,clip,local,1,solid&&!back);
+ if(clip.style)finishFrame(layer,clip.style);
+ if(move.white){on.save();on.globalCompositeOperation='source-atop';on.globalAlpha=move.white;on.fillStyle='white';on.fillRect(0,0,w,h);on.restore()}
+ const x=(move.x||0)*w;
+ if(move.whip){ctx.save();ctx.beginPath();ctx.rect(x,0,w,h);ctx.clip();[0,-4,4,-3,3,-2,2,-1,1].forEach((d,k)=>{ctx.globalAlpha=alpha/(k+1);ctx.drawImage(layer,x+d*w/48,0)});ctx.restore()}      // each picture blurs inside its own edges, as in the film
+ else{ctx.globalAlpha=alpha;ctx.drawImage(layer,x,0)}
+ ctx.globalAlpha=1;
+}
+const eased=(join,p)=>join==='slide'?p*p*(3-2*p):p<.5?4*p**3:1-(2-2*p)**3/2;
+// The clip that ends exactly where this one starts, on the same track: the one a crossfade dissolves from.
+const clipBefore=(clips,b)=>b.at===undefined?clips[clips.indexOf(b)-1]:clips.find(a=>a!==b&&a.track===b.track&&Math.abs(a.at+clipLength(a)-b.at)<.002);
+// A copy of the plan with every clip placed on a track, which the combined preview and all picture effects need.
+function asLayers(plan){
+ const copy=structuredClone(plan);if(copy.tracks)return copy;
+ copy.tracks=[{id:'studio-cut',visible:true,mute:false,lock:false}];let at=0;
+ for(const c of copy.clips){Object.assign(c,{at,track:'studio-cut',opacity:1});at+=clipLength(c)}
+ return copy;
+}
+function playLayers(from,autoplay){
+ stopSequence();const canvas=$('layerCanvas'),ctx=canvas.getContext('2d'),[w,h]=FRAME[current.plan.format];canvas.width=w;canvas.height=h;canvas.hidden=false;$('player').hidden=true;
+ const plan=asLayers(current.plan),mix=structuredClone(mixPlan()),trackIndex=new Map(plan.tracks.map((t,i)=>[t.id,i])),trackOf=c=>plan.tracks[trackIndex.get(c.track)];
+ const videos=plan.clips.map((clip,i)=>{const video=make('video');video.playsInline=true;video.preload='auto';video.defaultPlaybackRate=video.playbackRate=clip.speed||1;video.src=media(clip.source);return{clip,i,video,tail:0,sound:0}});
+ // A crossfade: the clip before plays on underneath (or holds its last frame) while the next one appears.
+ const front=Math.max(...plan.clips.filter(c=>trackOf(c).visible&&c.opacity).map(c=>trackIndex.get(c.track)));
+ for(const b of videos){
+  const before=b.clip.crossfade&&clipBefore(plan.clips,b.clip),a=videos.find(v=>v.clip===before);if(!a)continue;
+  const seconds=Math.min(b.clip.crossfade,clipLength(a.clip),clipLength(b.clip)),spare=((sourceLengths.get(a.clip.source)??a.clip.end)-a.clip.end)/(a.clip.speed||1);
+  a.tail=b.dissolve=seconds;b.join=b.clip.join;a.leave=b.clip.join;a.sound=b.sweep=Math.max(0,Math.min(seconds,spare));{const clear=c=>c.green&&!c.green.behind;b.solid=trackIndex.get(b.clip.track)===front&&a.clip.opacity===1&&b.clip.opacity===1&&!clear(a.clip)&&!clear(b.clip)}a.under=b.solid;
+ }
+ const run={layered:true,videos,clips:plan.clips,mix,playing:autoplay,raf:null};sequence=run;loadPreviewAudio(run);
+ $('previewLabel').textContent='Combined timeline preview';$('sequencePosition').textContent='';
+ const total=duration(),start=Math.max(0,Math.min(from,total)),begin=performance.now();
+ const order=[...videos].sort((a,b)=>trackIndex.get(b.clip.track)-trackIndex.get(a.clip.track)||a.clip.at-b.clip.at);
+ function paint(time,play){
+  if(sequence!==run)return;ctx.fillStyle='black';ctx.fillRect(0,0,w,h);
+  for(const entry of videos){const {video,clip}=entry,local=time-clip.at,length=clipLength(clip),speed=clip.speed||1;
+   const active=local>=0&&local<length+entry.tail;if(!active){video.pause();continue}
+   let target=clip.start+local*speed,held=false;
+   if(local>=length&&Number.isFinite(video.duration)&&target>video.duration-.05){target=Math.max(clip.start,video.duration-.02);held=true}
+   if(video.readyState>=1&&Math.abs(video.currentTime-target)>(play&&!held?.15*Math.max(1,speed):.012))video.currentTime=target;
+   const cross=local>=length?(entry.sound>.02?Math.max(0,1-(local-length)/entry.sound):0):entry.sweep>.02?Math.min(1,local/entry.sweep):1;
+   video.volume=trackOf(clip).mute?0:clip.volume*mix.dialogue*clipFade(clip,Math.min(local,length))*cross;
+   if(play&&!held&&video.paused&&video.readyState>=2)video.play().catch(()=>{$('audioPreviewStatus').textContent='Check browser playback permissions.'});
+   if(!play||held)video.pause();
+  }
+  for(const {video,clip,tail,dissolve,solid,under,join,leave} of order){const local=time-clip.at,length=clipLength(clip);if(!trackOf(clip).visible||local<0||local>=length+tail||video.readyState<2)continue;
+   let alpha=clip.opacity*clipFade(clip,Math.min(local,length));
+   const move={},enter=dissolve&&local<dissolve?local/dissolve:null,exit=local>=length?(local-length)/tail:null;
+   if(enter!==null){if(!join)alpha*=enter;else if(join==='white'){if(enter<.5)continue;move.white=2-2*enter}else{move.x=1-eased(join,enter);move.whip=join==='whip'&&enter>.15&&enter<.85}}
+   if(exit!==null){if(!leave){if(!under)alpha*=1-exit}else if(leave==='white'){if(exit>=.5)continue;move.white=2*exit}else{move.x=(move.x||0)-eased(leave,exit);move.whip=leave==='whip'&&exit>.15&&exit<.85}}
+   drawClip(ctx,video,clip,local,alpha,solid,move);
+  }
+  updateHead(time);syncPreviewAudio(run,time,play);
+ }
+ function tick(now){if(sequence!==run)return;const t=start+(now-begin)/1000;if(t>=total){stopSequence('Preview complete.');return}paint(t,true);run.raf=requestAnimationFrame(tick)}
+ for(const {video} of videos){video.addEventListener('seeked',()=>{if(!autoplay)paint(start,false)});video.addEventListener('loadeddata',()=>{if(!autoplay)paint(start,false)})}
+ run.refresh=()=>{if(!autoplay)paint(start,false)};
+ if(autoplay)run.raf=requestAnimationFrame(tick);else paint(start,false);
+}
+
+// Clip effects: the controls inside Clip properties. A slider shows its result at once and is kept when it is let go.
+const openTools=new Set();
+const LOOK_NAMES={none:'No look',warm:'Warm',cool:'Cool',vivid:'Vivid',faded:'Faded film',mono:'Black and white',night:'Night'};
+const MOVES={none:'Still',in:'Slow zoom in',out:'Slow zoom out',left:'Drift left',right:'Drift right'},ZOOMED=1.25,DRIFTED=1.2,DRIFT=.08;
+const round=(v,n=4)=>Number(v.toFixed(n));
+// The slow moves are stored as a start and an end view; read them back as one steady view plus a move.
+function framing(clip){
+ const a=clip.view||[1,0,0],b=clip.viewEnd||a;
+ if(a[1]!==b[1])return {zoom:round(a[0]/DRIFTED),x:round((a[1]+b[1])/2),y:a[2],move:b[1]<a[1]?'left':'right'};
+ return {zoom:Math.min(a[0],b[0]),x:a[1],y:a[2],move:b[0]>a[0]?'in':b[0]<a[0]?'out':'none'};
+}
+function views({zoom,x,y,move}){
+ const v=(k,shift=0)=>[round(zoom*k),round(x+shift),round(y)];
+ return {in:{view:v(1),viewEnd:v(ZOOMED)},out:{view:v(ZOOMED),viewEnd:v(1)},left:{view:v(DRIFTED,DRIFT),viewEnd:v(DRIFTED,-DRIFT)},right:{view:v(DRIFTED,-DRIFT),viewEnd:v(DRIFTED,DRIFT)}}[move]||{view:v(1),viewEnd:v(1)};
+}
+// Put effects on a clip, leaving out any that do nothing, exactly as the Studio stores them.
+function withEffects(clip,patch){
+ const c={...clip,...patch},same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ if(c.speed===1)delete c.speed;if(!c.crossfade){delete c.crossfade;delete c.join}if(!c.join)delete c.join;if(!c.green)delete c.green;if(!c.style)delete c.style;if(c.crop&&!c.crop.some(Boolean))delete c.crop;
+ if(c.viewEnd&&same(c.viewEnd,c.view||[1,0,0]))delete c.viewEnd;if(c.view&&same(c.view,[1,0,0]))delete c.view;
+ if(c.color&&c.color.look==='none'&&!SLIDERS.some(k=>c.color[k]))delete c.color;if(c.markers&&!c.markers.length)delete c.markers;
+ return c;
+}
+// Show the clip being changed: a crossfade hides it at its very first frame, so look just after that.
+function lookAt(i){
+ const clip=current.plan.clips[i],at=offsetOf(current.plan.clips,i),wait=clipBefore(current.plan.clips,clip)?clip.crossfade||0:0,into=head-at;
+ if(into<wait-1e-6||into>=clipLength(clip)){head=at+Math.min(clipLength(clip)*.75,wait+(wait?.02:0));return true}
+ return false;
+}
+function tryEffects(i,patch){
+ if(busy||cutIssue()||checkingBounds())return;
+ if(lookAt(i)&&sequence)stopSequence();
+ if(!sequence?.layered||sequence.playing)playLayers(head,false);
+ const entry=sequence?.videos[i];if(entry){const now=withEffects(entry.clip,patch);for(const k of Object.keys(entry.clip))delete entry.clip[k];Object.assign(entry.clip,now);sequence.refresh()}
+}
+function setEffects(i,patch,play=false){
+ const old=current?.plan.clips[i];if(!old)return false;
+ const next=withEffects(old,patch),longer=clipLength(next)-clipLength(old);
+ if(clipLength(next)<.1-1e-9){status('That clip is too short to play that fast.');return false}
+ if(duration()+longer>CUT_LIMIT+1e-9){status('That would make the edit longer than 10 minutes. Trim or remove a clip first.');return false}
+ if(!remember())return false;
+ if(hasEffects(next)&&!current.plan.tracks){const placed=asLayers(current.plan);current.plan.tracks=placed.tracks;current.plan.clips.forEach((c,j)=>Object.assign(c,{at:placed.clips[j].at,track:placed.clips[j].track,opacity:1}))}
+ const clip=current.plan.clips[i],after=(clip.at??0)+clipLength(clip),into=Math.max(0,head-offsetOf(current.plan.clips,i))/clipLength(clip);
+ if(longer&&current.plan.tracks)for(const c of current.plan.clips)if(c!==clip&&c.track===clip.track&&c.at>=after-1e-4)c.at+=longer;
+ for(const k of [...PICTURE,'markers'])if(k in next)clip[k]=next[k];else delete clip[k];
+ if('fadeIn' in clip&&clip.fadeIn+clip.fadeOut>clipLength(clip)){const fit=clipLength(clip)/(clip.fadeIn+clip.fadeOut);clip.fadeIn*=fit;clip.fadeOut*=fit}
+ selected=i;if(longer&&into<=1)head=offsetOf(current.plan.clips,i)+into*clipLength(clip);
+ dirty();return true;
+}
+function applyEffects(i,patch,redraw=true){
+ const on=document.activeElement,tool=on?.closest?.('[data-effect]'),place=tool?[...tool.querySelectorAll('input,select,button')].indexOf(on):-1;
+ const kept=setEffects(i,patch);
+ if(kept&&!patch.markers)lookAt(i);
+ if(redraw||!kept)drawClips();else drawTimeline();
+ if(place>=0&&!on.isConnected)document.querySelector(`#clips .clip.selected [data-effect=${tool.dataset.effect}]`)?.querySelectorAll('input,select,button')[place]?.focus({preventScroll:true});
+ if(kept&&!cutIssue()&&!checkingBounds()){
+  if(patch.crossfade)playSequence(Math.max(0,offsetOf(current.plan.clips,i)-1),true);else playSequence(head,false);   // a crossfade only shows in motion
+ }
+ return kept;
+}
+async function pictureSize(source){
+ const known=sequence?.videos?.find(v=>v.clip.source===source&&v.video.videoWidth)?.video;if(known)return [known.videoWidth,known.videoHeight];
+ return new Promise(done=>{const video=make('video'),end=size=>{video.removeAttribute('src');video.load();done(size)};video.preload='metadata';video.onloadedmetadata=()=>end([video.videoWidth,video.videoHeight]);video.onerror=()=>end(null);video.src=media(source)});
+}
+// Green screen: find the green in the frame at the playhead, or let a tap on the picture choose it.
+let pickingGreen=-1;
+function greenIn(video,box){
+ const c=make('canvas'),w=c.width=96,h=c.height=Math.max(8,Math.round(96*(video.videoHeight/video.videoWidth||1))),ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(video,0,0,w,h);
+ const [x,y,cw,ch]=box?box.map((v,k)=>Math.round(v*(k%2?h:w))):[0,0,w,h],data=ctx.getImageData(Math.max(0,Math.min(w-cw,x)),Math.max(0,Math.min(h-ch,y)),Math.max(1,cw),Math.max(1,ch)).data,found=[];
+ for(let k=0;k<data.length;k+=4){const [r,g,b]=data.subarray(k,k+3);if(g>=50&&g>=1.25*Math.max(r,b))found.push([r,g,b])}
+ if(found.length<data.length/4*(box?.25:.08))return null;
+ return [0,1,2].map(k=>found.map(p=>p[k]).sort((a,b)=>a-b)[found.length>>1]);
+}
+async function frameOf(i){
+ const clip=current?.plan.clips[i];if(!clip||busy||cutIssue()||checkingBounds())return null;
+ lookAt(i);if(!sequence?.layered||sequence.playing||lookAt(i))playLayers(head,false);const run=sequence,video=run.videos[i]?.video;
+ for(let n=0;n<100&&sequence===run&&video&&(video.readyState<2||video.seeking);n++)await new Promise(ok=>setTimeout(ok,60));
+ return sequence===run&&video?.readyState>=2?video:null;
+}
+async function startGreen(i){
+ const clip=current?.plan.clips[i],video=await frameOf(i);if(!video||current?.plan.clips[i]!==clip)return status('The picture isn’t ready yet. Try again in a moment.');
+ const key=greenIn(video);if(!key)return status('No green screen found in this frame. Move the playhead to a frame that shows the green, then try again.');
+ const first=places.find(p=>!p.away);openTools.add('green');
+ if(applyEffects(i,{green:{key,strength:.5,behind:first?.file||''}}))status(first?'The green is gone. Choose where you are.':'The green is gone. Add a picture to stand in.');
+}
+$('layerCanvas').addEventListener('click',async e=>{
+ const i=pickingGreen,clip=current?.plan.clips[i];if(i<0||!clip?.green)return;
+ const video=await frameOf(i);if(!video||current?.plan.clips[i]!==clip)return;
+ // From the tap back to the video itself: undo the fit, zoom, position and crop.
+ const box=$('layerCanvas').getBoundingClientRect(),[w,h]=FRAME[current.plan.format],sw=video.videoWidth,sh=video.videoHeight,[l,t,r,b]=clip.crop||[0,0,0,0],cw=sw*(1-l-r),ch=sh*(1-t-b);
+ const one=clip.view||[1,0,0],two=clip.viewEnd||one,p=Math.min(1,Math.max(0,(head-offsetOf(current.plan.clips,i))/clipLength(clip))),[zoom,mx,my]=one.map((v,k)=>v+(two[k]-v)*p),scale=Math.min(w/cw,h/ch)*zoom;
+ const x=l+((e.clientX-box.left)/box.width*w-w*(.5+mx)+cw*scale/2)/scale/sw,y=t+((e.clientY-box.top)/box.height*h-h*(.5+my)+ch*scale/2)/scale/sh;
+ const key=x>=0&&x<=1&&y>=0&&y<=1&&greenIn(video,[x-.03,y-.03,.06,.06]);
+ if(!key)return status('That spot isn’t green. Tap the green part of the picture.');
+ pickingGreen=-1;applyEffects(i,{green:{...clip.green,key}});status('Got it. That green is gone now.');
+});
+// A phone's photo is far bigger than the film: send it turned the right way and no larger than it can be seen.
+async function smaller(file){
+ try{const pic=await createImageBitmap(file,{imageOrientation:'from-image'}),k=Math.min(1,2560/Math.max(pic.width,pic.height)),c=make('canvas');c.width=Math.max(2,Math.round(pic.width*k));c.height=Math.max(2,Math.round(pic.height*k));c.getContext('2d').drawImage(pic,0,0,c.width,c.height);pic.close?.();return await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error()),'image/jpeg',.92))}catch{return file}
+}
+async function ownPlace(i,file){
+ if(!file)return;const edit=current?.id;if(busy)status('Your picture goes in as soon as this is finished.');while(busy)await new Promise(r=>setTimeout(r,100));   // she picked it while Save was working
+ if(edit&&current?.id!==edit)return status('That edit is closed, so your picture wasn’t added.');
+ const clip=current?.plan.clips[i],stem=file.name.replace(/\.[^.]*$/,'').replace(/[^A-Za-z0-9 ]+/g,' ').trim().slice(0,24).replace(/^(?![A-Za-z])/,'Picture ').trim()||'My picture';
+ status('Sending your picture…');
+ try{
+  const small=await smaller(file);
+  let name=stem,answer=null;
+  for(let n=2;n<30;n++){const r=await fetch('/api/library/background-upload?'+new URLSearchParams({name,for:'set',fresh:'1'}),{method:'POST',body:small});answer=await r.json().catch(()=>({}));if(r.ok)break;if(!/already/.test(answer.error||''))throw Error(answer.error||'The picture didn’t arrive.');name=stem+' '+n;answer=null}
+  if(!answer)throw Error('Give the picture another name and try again.');
+  const data=await request('/api/editor');places=data.places||[];
+  if(current?.plan.clips[i]!==clip||!clip.green)return status('Your picture is in the Library.');
+  if(applyEffects(i,{green:{...clip.green,behind:answer.file}}))status('Your picture is behind you now. It’s in the Library too.');
+ }catch(e){status('Your picture wasn’t added: '+e.message)}
+}
+function addMarker(i=pickedClip()){
+ const clip=current?.plan.clips[i];if(!clip||busy)return status('Choose a clip in the timeline first.');
+ const into=head-offsetOf(current.plan.clips,i);
+ if(into<-1e-6||into>clipLength(clip)+1e-6)return status('Put the playhead inside the selected clip to add a marker.');
+ const at=round(clip.start+Math.max(0,into)*(clip.speed||1),3),marks=clip.markers||[];
+ if(marks.length>=50)return status('This clip already has 50 markers.');
+ if(marks.some(m=>Math.abs(m-at)<.02))return status('There is already a marker here.');
+ if(applyEffects(i,{markers:[...marks,at].sort((a,b)=>a-b)}))status('Marker added. Save edit to keep it.');
+}
+// Laptop: the Cut tab shows one group of tools at a time. A dot marks the groups this clip uses.
+const CUT_TOOLS={film:'Film',clip:'Clip',green:'Green screen',picture:'Picture',speed:'Speed',fades:'Fades',color:'Color',markers:'Markers',more:'More'};
+let cutTool='clip',cutKey='',openText=-1,openSound='';
+const laptopNow=()=>document.body.classList.contains('laptop');
+for(const [name,label] of Object.entries(CUT_TOOLS)){const b=btn(label,()=>showCut(name));b.dataset.pick=name;$('cutTools').append(b)}
+function showCut(name){cutTool=name;drawCutTools()}
+// Short laptop screens: work on the words, sound or picture folds the timeline away until it is wanted. A click on Show or Hide is kept.
+let timelineShown=null;
+function foldTimeline(){
+ const lean=innerHeight<700&&(['titles','sound'].includes(tool)||tool==='cut'&&['picture','green','color','more'].includes(document.body.dataset.cut));
+ const hide=laptopNow()&&(timelineShown===null?lean:!timelineShown);
+ document.body.classList.toggle('tl-folded',hide);$('foldTimeline').textContent=hide?'Show timeline':'Hide timeline';$('foldTimeline').setAttribute('aria-expanded',String(!hide));
+}
+$('foldTimeline').onclick=()=>{timelineShown=document.body.classList.contains('tl-folded');foldTimeline()};
+function drawCutTools(){
+ const clips=current?.plan.clips||[],c=clips[selected],shown=!c&&cutTool!=='more'?'film':cutTool;document.body.dataset.cut=shown;
+ const used=c?{clip:c.volume!==1||(c.opacity??1)!==1,picture:c.crop||c.view||c.viewEnd,speed:c.speed,green:c.green,fades:c.crossfade||c.fadeIn||c.fadeOut,color:c.color||c.style,markers:c.markers}:{};
+ const key=[shown,!c,...Object.keys(CUT_TOOLS).map(k=>!!used[k])].join();if(key===cutKey)return;cutKey=key;foldTimeline();
+ for(const b of $('cutTools').children){const k=b.dataset.pick;b.setAttribute('aria-pressed',String(k===shown));b.disabled=!c&&!['film','more'].includes(k);b.toggleAttribute('data-used',!!used[k]);b.title=used[k]?'In use on this clip':''}
+}
+// Laptop: titles and sounds fold to one line; the one being edited is open.
+function fold(card,open,note,choose){
+ if(!laptopNow())return;const head=card.querySelector('b');card.classList.add('fold');card.classList.toggle('open',open);head.dataset.note=note;
+ head.tabIndex=0;head.setAttribute('role','button');head.setAttribute('aria-expanded',String(open));head.onclick=choose;
+ head.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();choose()}};
+}
+function effectTools(clip,i){
+ const box=make('div');box.className='effects';if(!primaryVlo||!current.plan.schemaVersion)return box;
+ const group=(name,title,used)=>{const d=make('details'),t=make('summary',title);d.dataset.effect=name;d.dataset.cut=name==='crossfade'?'fades':name;if(used)t.append(make('small',' · '+used));d.open=laptopNow()||openTools.has(name);d.ontoggle=()=>{if(d.isConnected&&!laptopNow())d.open?openTools.add(name):openTools.delete(name)};const body=make('div');body.className='tool-body';d.append(t,body);box.append(d);return body};
+ const slider=(into,label,value,min,max,show,patch)=>{
+  const l=make('label',label),out=make('output',show(value)),n=make('input');n.type='range';n.min=min;n.max=max;n.step=1;n.value=value;n.setAttribute('aria-label',label);
+  n.oninput=()=>{out.textContent=show(n.valueAsNumber);tryEffects(i,patch(n.valueAsNumber))};n.onchange=()=>applyEffects(i,patch(n.valueAsNumber),false);
+  l.append(out,n);into.append(l);
+ };
+ const choice=(into,label,options,value,patch)=>{const l=make('label',label),n=make('select');for(const [v,name] of options)n.append(new Option(name,v));n.value=String(value);n.onchange=()=>applyEffects(i,patch(n.value));l.append(n);into.append(l)};
+ const pair=into=>{const d=make('div');d.className='pair';into.append(d);return d},row=(into,...b)=>{const d=make('div');d.className='row';d.append(...b);into.append(d)};
+ const percent=v=>v+'%',signed=v=>(v>0?'+':'')+v,f=framing(clip),move=patch=>views({...framing(clip),...patch});
+
+ const screen=group('green','Green screen',clip.green&&(clip.green.behind?'in '+(places.find(p=>p.file===clip.green.behind)?.title||'a missing place'):'on')),green=clip.green;
+ const now=patch=>({green:{key:[0,177,64],strength:.5,behind:'',...current?.plan.clips[i]?.green,...patch}});
+ if(!green)row(screen,Object.assign(btn('Remove the green screen',()=>startGreen(i)),{className:'primary'}));
+ else{
+  row(screen,btn('Green screen off',()=>applyEffects(i,{green:null})),btn(pickingGreen===i?'Tap the green in the picture…':'Pick the green again',()=>{pickingGreen=pickingGreen===i?-1:i;drawClips();if(pickingGreen===i){playSequence(head,false);revealPreview();status('Tap the green part of the picture above.')}}));
+  slider(screen,'How much green goes',Math.round(green.strength*100),0,100,percent,v=>now({strength:v/100}));
+  screen.append(make('p','Behind you:'));
+  const wall=make('div');wall.className='places';screen.append(wall);
+  const tile=(file,title,stamp)=>{const b=btn('',()=>applyEffects(i,now({behind:file})));b.setAttribute('aria-pressed',String(green.behind===file));b.setAttribute('aria-label',title);if(file){const img=make('img');img.loading='lazy';img.alt='';img.src=media(file)+'?v='+stamp;b.append(img)}b.append(make('span',title));wall.append(b)};
+  for(const p of places.filter(p=>!p.away||p.file===green.behind))tile(p.file,p.title,p.stamp);
+  tile('','See-through: the track below');
+  const file=make('input');file.type='file';file.accept='image/*';file.hidden=true;file.setAttribute('aria-label','Choose a picture');file.onchange=()=>ownPlace(i,file.files[0]);row(screen,btn('Use my own picture',()=>file.click()),file);
+ }
+ if(!green)screen.append(make('p','Film in front of the green screen, then choose any place to stand in. Good even light on the screen helps most.'));
+
+ const picture=group('picture','Crop, zoom and position',[clip.crop&&'cropped',f.move!=='none'&&MOVES[f.move].toLowerCase(),(f.zoom!==1||f.x||f.y)&&percent(Math.round(f.zoom*100))].filter(Boolean).join(', '));
+ row(picture,btn('Fill the frame',async()=>{
+  const size=await pictureSize(clip.source);if(!size||current?.plan.clips[i]!==clip||busy)return;
+  const [w,h]=FRAME[current.plan.format],[l,t,r,b]=clip.crop||[0,0,0,0],wide=w/(size[0]*(1-l-r)),high=h/(size[1]*(1-t-b));
+  applyEffects(i,move({zoom:Math.min(4,Math.ceil(Math.max(wide,high)/Math.min(wide,high)*1000)/1000),x:0,y:0}));
+ }),btn('Reset picture',()=>applyEffects(i,{crop:[0,0,0,0],view:[1,0,0],viewEnd:[1,0,0]})));
+ slider(picture,'Zoom',Math.round(f.zoom*100),20,400,percent,v=>move({zoom:v/100}));
+ const place=pair(picture);place.classList.add('place');slider(place,'Left or right',Math.round(f.x*100),-90,90,signed,v=>move({x:v/100}));slider(place,'Up or down',Math.round(f.y*100),-90,90,signed,v=>move({y:v/100}));
+ choice(picture,'Slow move',Object.entries(MOVES),f.move,v=>move({move:v}));
+ const edges=pair(picture),other=[2,3,0,1];
+ edges.classList.add('edges');['left','top','right','bottom'].forEach((name,k)=>slider(edges,'Crop '+name,Math.round((clip.crop?.[k]||0)*100),0,80,percent,v=>{const crop=[...(clip.crop||[0,0,0,0])];crop[k]=round(Math.min(v/100,.9-crop[other[k]]));return {crop}}));
+
+ const speed=group('speed','Speed',clip.speed&&clip.speed+'×'),rates=[.25,.5,.75,1,1.5,2,3,4];if(clip.speed&&!rates.includes(clip.speed))rates.push(clip.speed);
+ choice(speed,'Play this clip at',rates.sort((a,b)=>a-b).map(v=>[v,v===1?'Normal speed':v+'× · '+(v<1?'slow motion':'faster')]),clip.speed||1,v=>({speed:Number(v)}));
+ speed.append(make('p','Later clips on this track move along. Slow motion looks smoothest when it was filmed at 60 frames per second or more.'));
+
+ const cross=group('crossfade','Transition',clip.crossfade&&({slide:'slide, ',whip:'whip pan, ',white:'through white, '}[clip.join]||'')+clip.crossfade+' s');
+ if(clipBefore(current.plan.clips,clip)||clip.crossfade){
+  const times=[0,.25,.5,1,1.5,2];if(clip.crossfade&&!times.includes(clip.crossfade))times.push(clip.crossfade);
+  choice(cross,'Change from the clip before',[['','Dissolve'],['slide','Slide'],['whip','Whip pan'],['white','Fade through white']],clip.join||'',v=>({join:v,crossfade:current.plan.clips[i].crossfade||(v==='whip'?.5:1)}));
+  choice(cross,'Dissolve from the clip before',times.sort((a,b)=>a-b).map(v=>[v,v?v+' s':'Straight cut']),clip.crossfade||0,v=>({crossfade:Number(v)}));
+  if(!clipBefore(current.plan.clips,clip))cross.append(make('p','No clip ends where this one starts, so nothing changes over yet. Move them together on the same track.'));
+ }else cross.append(make('p','Choose a clip that comes straight after another one on the same track.'));
+
+ const tint=clip.color||{look:'none',brightness:0,contrast:0,saturation:0,warmth:0},color=group('color','Color',[clip.color&&(tint.look==='none'?'adjusted':LOOK_NAMES[tint.look]),{dream:'dream glow',film:'old film'}[clip.style]].filter(Boolean).join(', '));
+ const shade=patch=>({color:{look:'none',brightness:0,contrast:0,saturation:0,warmth:0,...clip.color,...patch}});
+ choice(color,'Look',Object.entries(LOOK_NAMES),tint.look,v=>shade({look:v}));
+ choice(color,'Finish',[['','None'],['dream','Dream glow'],['film','Old film']],clip.style||'',v=>({style:v}));
+ const mixers=pair(color);for(const [key,label] of [['brightness','Brightness'],['contrast','Contrast'],['saturation','Color strength'],['warmth','Warmth']])slider(mixers,label,Math.round(tint[key]*100),-100,100,signed,v=>shade({[key]:v/100}));
+ row(color,btn('Reset color',()=>applyEffects(i,{...shade({look:'none',brightness:0,contrast:0,saturation:0,warmth:0}),style:''})));
+
+ const shown=(clip.markers||[]).filter(m=>m>=clip.start-1e-6&&m<=clip.end+1e-6),marks=group('markers','Markers',shown.length?String(shown.length):'');
+ row(marks,btn('Add marker at playhead',()=>addMarker(i)));
+ if(!shown.length)marks.append(make('p','Mark a line or a beat, then line up cuts, titles and sound with it. Markers never appear in the film.'));
+ for(const m of shown){const at=()=>offsetOf(current.plan.clips,i)+(m-clip.start)/(clip.speed||1),name=at().toFixed(2)+' s';
+  const go=btn('Go to '+name,()=>{if(!cutIssue()&&!checkingBounds()){updateHead(at(),i);playSequence(at(),false)}}),gone=btn('Remove',()=>applyEffects(i,{markers:clip.markers.filter(v=>v!==m)}));gone.setAttribute('aria-label','Remove marker at '+name);row(marks,go,gone)}
+ for(const p of box.querySelectorAll('p'))p.className='quiet';
+ return box;
+}
+function playSequenceClip(run){
+ if(sequence!==run)return;
+ const video=$('player'),clip=run.clips[run.index],index=run.index;
+ if(!clip){updateHead(run.clips.reduce((n,c)=>n+clipLength(c),0),run.clips.length-1);stopSequence('Sequence preview complete. Play sequence to replay, or export the saved edit.');return}
+ run.playing=false;stopAudio();clearPlayerHandlers();video.pause();
+ video.style.aspectRatio=run.format==='vertical'?'9 / 16':'16 / 9';
+ // Keep the box at the export's exact shape (height is capped), so letterboxing and text match the MP4.
+ video.style.maxWidth=run.format==='vertical'?'calc(var(--preview-h) * 9 / 16)':'calc(var(--preview-h) * 16 / 9)';
+ const level=clip.volume*run.mix.dialogue,fading=clip.fadeIn>0||clip.fadeOut>0;
+ video.volume=level*(fading?clipFade(clip,Math.max(0,(run.initialSeek??clip.start)-clip.start)):1);video.muted=level===0;
+ const title=assets.find(a=>a.source===clip.source)?.title||'Video';
+ $('previewLabel').textContent=run.title+' · '+title;
+ $('sequencePosition').textContent='Clip '+(index+1)+' of '+run.clips.length;
+ const active=()=>sequence===run&&run.index===index;
+ const offset=offsetOf(run.clips,index);
+ const seekTo=run.initialSeek??clip.start;run.initialSeek=null;
+ updateHead(offset+Math.max(0,seekTo-clip.start),index);
+ let ready=false;
+ const advance=()=>{
+  if(!active()||!ready)return;
+  if(!run.autoplay){updateHead(offset+clipLength(clip),index);video.pause();return}
+  run.index++;playSequenceClip(run);
+ };
+ const checkEnd=()=>{
+  if(!active()||!ready)return;
+  if(run.autoplay&&video.currentTime<clip.start-.01){video.currentTime=clip.start;return}
+  updateHead(offset+Math.max(0,Math.min(clipLength(clip),video.currentTime-clip.start)),index);
+  if(fading)video.volume=level*clipFade(clip,Math.max(0,Math.min(clipLength(clip),video.currentTime-clip.start)));
+  syncPreviewAudio(run,offset+Math.max(0,Math.min(clipLength(clip),video.currentTime-clip.start)),run.playing&&!video.paused&&!video.seeking);
+  if(run.autoplay&&video.currentTime>=clip.end-.025)advance();
+ };
+ const watchFrames=()=>{
+  if(!active()||!video.requestVideoFrameCallback)return;
+  frameToken=video.requestVideoFrameCallback(()=>{
+   frameToken=null;checkEnd();if(active())watchFrames();
+  });
+ };
+ const startPlayback=()=>{
+  if(!active()||ready)return;
+  ready=true;video.onseeked=()=>{if(active()&&!video.paused){run.playing=true;checkEnd()}};
+  if(!run.autoplay){video.pause();return}
+  video.play().catch(()=>{if(active())$('sequencePosition').textContent='Clip '+(index+1)+' of '+run.clips.length+' — press Play on the video if needed.'});
+  watchFrames();
+ };
+ video.ontimeupdate=checkEnd;
+ video.onended=advance;
+ video.onplay=()=>{if(active()&&ready&&!run.autoplay){run.autoplay=true;watchFrames()}};
+ const pauseMix=()=>{if(active()){run.playing=false;stopAudio()}};
+ video.onpause=video.onwaiting=video.onseeking=pauseMix;
+ video.onplaying=()=>{if(active()&&ready){run.playing=true;syncPreviewAudio(run,offset+Math.max(0,video.currentTime-clip.start),true)}};
+ // Normal native seek resumes alignment without retaining audio from the old time.
+ video.onseeked=()=>{if(active()&&ready&&!video.paused){run.playing=true;checkEnd()}};
+
+ video.onerror=()=>{if(active())stopSequence('Source could not be played. Check that the clip is still available.')};
+ video.onloadedmetadata=()=>{
+  if(!active())return;
+  if(!Number.isFinite(video.duration)||clip.start>=video.duration||clip.end>video.duration+.035){
+   stopSequence('Clip '+(index+1)+' has an out point beyond its duration. Adjust the timing and try again.');return;
+  }
+  const target=Math.max(clip.start,Math.min(seekTo,clip.end,video.duration));
+  if(Math.abs(video.currentTime-target)>.01){
+   video.onseeked=startPlayback;video.currentTime=target;
+  }else startPlayback();
+ };
+ video.src=media(clip.source);
+}
+function duration(){const clips=current?.plan.clips||[];return current?.plan.tracks?Math.max(0,...clips.map(c=>c.at+clipLength(c))):clips.reduce((a,c)=>a+clipLength(c),0)}
+// Vlo is an opt-in alternate view of the canonical Studio cut. Never store a second edit plan.
+const activeProject=()=>window.vpProjectId?.()||null;
+let primaryVlo=false,vloReady=false,vloVersion=0,vloBaseline=null,vloClips=[],vloSeekTimer=null,vloDraft=false,vloApplyResolve=null,vloApplyTimer=null,vloFitted=null;
+const vloDraftKey=()=>current?`vp.vloDraft.${current.id||'new'}.${current.revision}`:null;
+// Unsaved changes stay on this device until they are saved or discarded, so a closed tab doesn't lose them. An edit
+// that has never been saved is kept too (as "new"), and offered the next time a new edit opens.
+function keepUnsaved(){
+ if(!primaryVlo||!current)return;$('vloRestore').hidden=true;
+ try{if(changed)localStorage.setItem(vloDraftKey(),JSON.stringify({plan:current.plan}));else localStorage.removeItem(vloDraftKey())}catch{}
+}
+function unsavedPlan(){try{const plan=JSON.parse(localStorage.getItem(vloDraftKey())||'null')?.plan;return Array.isArray(plan?.clips)&&planKey(plan)!==baseline?plan:null}catch{return null}}
+// What the timeline shows. A title, music or the film's name isn't in it, so changing those doesn't make it out of date.
+const vloPlanKey=()=>current?JSON.stringify([current.id,current.revision,current.plan.clips,current.plan.tracks]):null;
+const vloPanel=$('vloPanel'),vloFrame=$('vloFrame'),vloStatus=$('vloStatus');
+const vloSend=(type,payload={})=>vloFrame.contentWindow?.postMessage({type,...payload},location.origin);
+function sendVloCut(){
+ if(!vloReady||!vloPanel.open||!current)return;
+ vloDraft=false;clearTimeout(vloApplyTimer);
+ const fit=vloFitted!==current||current.plan.clips.length>vloClips.length;vloFitted=current;
+ vloBaseline=vloPlanKey();vloVersion+=1;clearTimeout(vloSeekTimer);
+ vloClips=current.plan.clips.map((clip,i)=>({track:clip.track,opacity:clip.opacity??1,id:'studio-'+i,at:offsetOf(current.plan.clips,i),start:clip.start/(clip.speed||1),end:clip.end/(clip.speed||1),markers:(clip.markers||[]).map(m=>m/(clip.speed||1)),
+  sourceDuration:Math.max(clip.end,sourceLengths.get(clip.source)||0)/(clip.speed||1),title:(assets.find(a=>a.source===clip.source)?.title||'Unavailable source')+(clip.speed?' · '+clip.speed+'×':'')+(clip.green?' · green screen':'')+(clip.crossfade?' · '+({slide:'slide',whip:'whip pan',white:'through white'}[clip.join]||'crossfade'):'')}));
+ vloSend('studio-vlo-load',{revision:vloVersion,clips:vloClips,tracks:current.plan.tracks,head,fit,selected:vloClips[selected]?.id});
+ vloStatus.textContent='Timeline ready.';
+}
+// Video lengths are often read after the timeline has loaded. Without them a clip cannot be made longer.
+function sendVloLengths(){
+ if(!vloReady||!current||vloBaseline===null)return;
+ vloClips.forEach((c,i)=>{const d=sourceLengths.get(current.plan.clips[i]?.source);if(vloBaseline===vloPlanKey()&&Number.isFinite(d))c.sourceDuration=Math.max(c.end,d/(current.plan.clips[i].speed||1))});
+ vloSend('studio-vlo-lengths',{revision:vloVersion,lengths:Object.fromEntries(vloClips.map(c=>[c.id,c.sourceDuration]))});
+}
+function applyVlo(data){
+ if(!current||busy||vloBaseline!==vloPlanKey())throw Error('Studio cut changed. Refresh the timeline first.');
+ if(!Array.isArray(data.clips)||!Array.isArray(data.tracks)||data.transitions?.length||!Number.isFinite(data.ticks)||data.ticks<=0)throw Error('Use one video track without transitions for this cut.');
+ const occupied=new Set(data.clips.map(c=>c.trackId));const nativeTracks=data.tracks.filter(t=>occupied.has(t.id));
+ const ordered=[...data.clips].sort((a,b)=>a.start-b.start),next=[],seen=new Set();let position=0;
+ if(ordered.length>12||nativeTracks.length>12)throw Error('Use up to twelve clips and tracks.');
+ const layered=ordered.some(c=>hasEffects(current.plan.clips[vloClips.findIndex(r=>r.id===c.assetId)]||{}))||ordered.some(c=>(current.plan.clips[vloClips.findIndex(r=>r.id===c.assetId)]?.opacity??1)!==1)||occupied.size>1||nativeTracks.some(t=>t.isMuted||!t.isVisible||t.isLocked)||ordered.some((c,i)=>Math.abs(c.start/data.ticks-ordered.slice(0,i).reduce((n,p)=>n+p.timelineDuration/data.ticks,0))>.0001);
+ const tracks=nativeTracks.map(t=>({id:t.id,visible:t.isVisible!==false,mute:!!t.isMuted,lock:!!t.isLocked}));
+ if(layered&&!tracks.length)tracks.push({id:'studio-cut',visible:true,mute:false,lock:false});
+ for(const clip of ordered){
+  const i=vloClips.findIndex(c=>c.id===clip.assetId),old=current.plan.clips[i],reference=vloClips[i];
+  if(!old||typeof clip.id!=='string'||seen.has(clip.id)||clip.type!=='video'||!nativeTracks.some(t=>t.id===clip.trackId)||clip.transformations?.some(t=>t.isEnabled!==false&&(t.type!=='fitMode'||t.parameters?.fitMode!=='contain')))throw Error('Some timeline changes cannot be represented in this cut.');
+  const speed=old.speed||1,step=speed/data.ticks,start=clip.offset*step,end=(clip.offset+clip.timelineDuration)*step;
+  if(![start,end,clip.start,clip.timelineDuration].every(Number.isFinite)||clip.start<0||start<0||end-start<.1||end>reference.sourceDuration*speed+.0001*speed)throw Error('The cut needs contiguous clips with valid source ranges.');
+  const length=(end-start)/speed;
+  if(clip.transformedOffset!==clip.offset||clip.croppedSourceDuration!==clip.timelineDuration||clip.transformedDuration!==clip.sourceDuration)throw Error('Speed changes are not supported by the Studio cut.');
+  const item={...old,start:Math.abs(start-old.start)<step?old.start:start,end:Math.abs(end-old.end)<step?old.end:end};
+  if('fadeIn' in old){
+   const parts=ordered.filter(c=>c.assetId===clip.assetId).length;
+   if(parts>1){
+    item.fadeIn=Math.abs(start-old.start)<step?Math.min(old.fadeIn,length):0;
+    item.fadeOut=Math.abs(end-old.end)<step?Math.min(old.fadeOut,length):0;
+   }
+   if(item.fadeIn+item.fadeOut>length+.0001)throw Error('Trim would shorten an existing fade. Adjust the fade in Studio first.');
+  }
+  if(ordered.filter(c=>c.assetId===clip.assetId).length>1){   // each part of a split clip keeps its own share of a slow move
+   if(item.crossfade&&item.start!==old.start){delete item.crossfade;delete item.join}
+   if(old.viewEnd){const a=old.view||[1,0,0],part=t=>a.map((v,k)=>round(v+(old.viewEnd[k]-v)*Math.max(0,Math.min(1,(t-old.start)/(old.end-old.start))),6));Object.assign(item,withEffects({},{view:part(item.start),viewEnd:part(item.end)}));if(part(item.start).join()==='1,0,0')delete item.view}
+  }
+  const marks=clip.components?.find(c=>c.type==='markers')?.parameters?.markers;
+  if(marks||old.markers){
+   const kept=old.markers||[],found=[...new Set((marks||[]).map(m=>{const t=m.sourceTimeTicks*step;return kept.find(k=>Math.abs(k-t)<=step)??round(t,3)}))].filter(Number.isFinite).sort((a,b)=>a-b);
+   if(found.length>50||found.some(t=>t<0))throw Error('Use up to 50 markers on a clip.');
+   if(JSON.stringify(found)!==JSON.stringify(kept)){if(found.length)item.markers=found;else delete item.markers}
+  }
+  if(!layered){delete item.at;delete item.track;delete item.opacity}
+  if(layered){item.at=clip.start/data.ticks;item.track=clip.trackId;item.opacity=old.opacity??1;
+   if(next.some(c=>c.track===item.track&&Math.min(c.at+clipLength(c),item.at+length)-Math.max(c.at,item.at)>.0001))throw Error('Clips on the same track cannot overlap.');
+  }
+  next.push(item);seen.add(clip.id);position=layered?Math.max(position,item.at+length):position+length;
+ }
+ if(position>CUT_LIMIT+.0001)throw Error('An edit can be up to 10 minutes long.');
+ if(JSON.stringify(next)===JSON.stringify(current.plan.clips)&&JSON.stringify(layered?tracks:undefined)===JSON.stringify(current.plan.tracks)){sendVloCut();return}
+ const picked=ordered.find(c=>c.id===data.selected),was=picked&&vloClips.find(c=>c.id===picked.assetId),moved=was&&ordered.filter(c=>c.assetId===picked.assetId).length===1&&Math.abs(picked.start/data.ticks-was.at)>.001?ordered.indexOf(picked):-1;
+ if(!remember())throw Error("Cannot apply while Studio is busy");
+ vloDraft=false;current.plan.clips=next;if(layered)current.plan.tracks=tracks;else delete current.plan.tracks;
+ const chosen=ordered.findIndex(c=>c.id===data.selected);selected=chosen>=0?chosen:Math.min(Math.max(selected,0),next.length-1);
+ if(moved>=0)head=offsetOf(next,moved)+(head>=was.at&&head<was.at+was.end-was.start?head-was.at:0);   // the playhead goes along with the clip she moved, so that clip stays the chosen one
+ head=Math.min(head,position);dirty();drawEditor();
+ if(next.length&&!cutIssue()&&!checkingBounds())playSequence(head,false);   // show the frame at the playhead
+}
+async function loadVloMode(){
+ try{const r=await fetch('/vlo/status'),data=r.ok?await r.json():{};primaryVlo=!!data.enabled;$('vloSource').hidden=!data.sourceAvailable}catch{}
+ document.body.classList.toggle('vlo-primary',primaryVlo);vloPanel.hidden=!primaryVlo; $('legacyShelf').hidden=!primaryVlo;
+ if(primaryVlo){animationOptions.hidden=false;vloPanel.open=true;$('clipInspector').open=false;tool='cut';document.title='Vlo · Home Acting & Production Studio';document.querySelector('main h1').textContent='Studio Edit';document.querySelector('main h1+p').textContent='Create and finish your film with Vlo.';}
+}
+vloPanel.ontoggle=()=>{if(primaryVlo&&!vloPanel.open){vloPanel.open=true;return}if(vloPanel.open){if(!vloFrame.getAttribute('src'))vloFrame.src='/vlo/index.html';else sendVloCut()}};
+$('vloRestore').onclick=()=>{const plan=unsavedPlan();$('vloRestore').hidden=true;if(!plan||!remember())return;current.plan=plan;selected=Math.min(Math.max(selected,0),plan.clips.length-1);head=Math.min(head,duration());dirty();drawEditor()};
+// Every timeline change goes straight into the cut, so Undo, Play and Save always work on what is shown.
+function applySoon(){clearTimeout(vloApplyTimer);vloApplyTimer=setTimeout(()=>{if(!vloDraft)return;if(busy)return applySoon();applyVloDraft()},150)}
+function applyVloDraft(){return new Promise(resolve=>{vloApplyResolve=resolve;vloSend('studio-vlo-apply',{revision:vloVersion});setTimeout(()=>{if(vloApplyResolve===resolve){vloApplyResolve=null;resolve(false)}},3000)})}
+for(const button of document.querySelectorAll('[data-vlo]'))button.onclick=()=>vloSend('studio-vlo-command',{revision:vloVersion,command:button.dataset.vlo});
+addEventListener('message',event=>{
+ if(event.source!==vloFrame.contentWindow||event.origin!==location.origin)return;
+ const data=event.data;if(!data||typeof data!=='object')return;
+ if(data.type==='vlo-studio-ready'){vloReady=true;watchKeys(vloFrame.contentWindow);sendVloCut();return}
+ if(data.revision!==vloVersion||!current||busy)return;
+ if(data.type==='vlo-studio-draft'){vloDraft=!!data.dirty;if(vloDraft)applySoon();sync();return}
+ if(data.type==='vlo-studio-notice'&&typeof data.message==='string'){vloStatus.textContent=data.message;if(onLaptop())status(data.message)}
+ if(data.type==='vlo-studio-select'){const i=vloClips.findIndex(c=>c.id===data.id);if(i>=0){if(cutTool==='film'||cutTool==='more')showCut('clip');selectClip(i)}}
+ if(data.type==='vlo-studio-head'&&Number.isFinite(data.head)&&!cutIssue()&&!checkingBounds()){
+  clearTimeout(vloSeekTimer);const version=vloVersion;vloSeekTimer=setTimeout(()=>{if(version===vloVersion&&current&&!busy&&vloPanel.open)playSequence(data.head,false)},90);
+ }
+ if(data.type==='vlo-studio-apply'){try{applyVlo(data);vloDraft=false;vloApplyResolve?.(true)}catch(error){vloStatus.textContent=error.message+' Choose Undo to go back.';status(vloStatus.textContent);vloApplyResolve?.(false)}finally{vloApplyResolve=null}}
+});
+function drawTimeline(){
+ const total=duration();$('duration').textContent=total.toFixed(2)+' s · '+(current?.plan.clips.length||0)+' of 12 clips · 10 minute limit';
+ const bar=$('timeline');bar.replaceChildren();const clips=current?.plan.clips||[];
+ if(!clips.length)bar.append(make('p','Add videos from the media library to begin.'));
+ clips.forEach((c,i)=>{
+  const label=assets.find(a=>a.source===c.source)?.title||'Unavailable source';
+  const tile=btn('',()=>selectClip(i));tile.className='segment';tile.style.flexGrow=String(Math.max(.1,clipLength(c)));
+  tile.dataset.index=String(i);tile.draggable=true;tile.setAttribute('aria-label','Clip '+(i+1)+': '+label);tile.setAttribute('aria-pressed',String(i===selected));tile.title=label;
+  const fadeNote=(c.fadeIn>0?' ◢':'')+(c.fadeOut>0?' ◣':'');
+  const name=make('span',(i+1)+'. '+label+' · '+clipLength(c).toFixed(2)+'s'+fadeNote);tile.append(name);
+  if(assets.some(a=>a.source===c.source))thumbnailFor(c.source).then(data=>{
+   if(data&&tile.isConnected){const img=make('img');img.alt='';img.src=data;tile.prepend(img)}
+  });
+  tile.ondragstart=e=>{if(busy){e.preventDefault();return}dragIndex=i;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',String(i))};
+  tile.ondragover=e=>{if(dragIndex!==null&&dragIndex!==i){e.preventDefault();e.dataTransfer.dropEffect='move';tile.classList.add('drop-target')}};
+  tile.ondragleave=()=>tile.classList.remove('drop-target');
+  tile.ondrop=e=>{e.preventDefault();const from=dragIndex;dragIndex=null;tile.classList.remove('drop-target');if(from!==null)reorder(from,i)};
+  tile.ondragend=()=>{dragIndex=null;for(const node of bar.children)node.classList.remove('drop-target')};
+  bar.append(tile);
+ });
+ document.body.style.setProperty('--tracks',new Set(clips.map(c=>c.track)).size||1);
+ $('playhead').max=String(Math.max(0,total));if(selected>=clips.length)selected=clips.length-1;
+ updateHead(head,selected);
+ if(vloPanel.open&&vloBaseline!==vloPlanKey()&&!vloDraft)sendVloCut();
+}
+function selectClip(i){
+ if(busy||!current?.plan.clips[i])return;
+ selected=i;const at=offsetOf(current.plan.clips,i);updateHead(at,i);
+ if(!cutIssue()&&!checkingBounds())playSequence(at,false);
+}
+function trimDisplay(row,start,end){
+ const d=sourceLengths.get(row.clip.source);
+ if(!Number.isFinite(d)||d<=0)return;
+ row.window.style.left=Math.max(0,Math.min(100,100*start/d))+'%';
+ row.window.style.width=Math.max(0,Math.min(100,100*(end-start)/d))+'%';
+ row.inLabel.textContent=start.toFixed(2)+' s';row.outLabel.textContent=end.toFixed(2)+' s';
+}
+function configureTrim(row){
+ const {clip,inRange,outRange,trim}=row,d=sourceLengths.get(clip.source);
+ trim.hidden=!Number.isFinite(d)||d<.1||!assets.some(a=>a.source===clip.source);
+ if(trim.hidden)return;
+ const limit=Math.min(d,36000),end=Math.max(.1,Math.min(limit,clip.end)),start=Math.max(0,Math.min(end-.1,clip.start));
+ inRange.min=outRange.min='0';inRange.max=outRange.max=String(limit);
+ inRange.value=String(start);outRange.value=String(end);
+ trimDisplay(row,start,end);
+}
+function drawClips(){
+ const list=$('clips');list.replaceChildren();clipRows=[];
+ if(!current)return;
+ current.plan.clips.forEach((clip,i)=>{
+ const card=make('div');card.className='clip';card.classList.toggle('selected',i===selected);
+ card.append(make('b',(i+1)+'. '+(assets.find(a=>a.source===clip.source)?.title||'Source unavailable')));
+ const row=make('div');row.className='row';
+ row.append(btn('Preview source',()=>showSource(clip.source,clip.start)),
+ btn('↑',()=>reorder(i,i-1)),btn('↓',()=>reorder(i,i+1)),btn('Remove',()=>{if(!remember())return;current.plan.clips.splice(i,1);selected=Math.min(i,current.plan.clips.length-1);head=offsetOf(current.plan.clips,Math.max(0,selected));dirty();drawClips()}));
+ row.children[1].setAttribute('aria-label','Move clip '+(i+1)+' earlier');row.children[2].setAttribute('aria-label','Move clip '+(i+1)+' later');for(const n of [1,2,3])row.children[n].classList.add('clip-order');row.children[1].disabled=!!current.plan.tracks||i===0;row.children[2].disabled=!!current.plan.tracks||i===current.plan.clips.length-1;card.append(row);
+ const meta=make('p');meta.className='quiet';
+ const warning=make('p');warning.setAttribute('role','status');warning.style.color='var(--accent)';
+ const fit=btn('Use full source',()=>{
+  const d=sourceLengths.get(clip.source);
+  if(!Number.isFinite(d)||d<.1)return;
+  const remaining=(CUT_LIMIT-(duration()-clipLength(clip)))*(clip.speed||1);
+  if(d>remaining+1e-9||d>36000){status('Full source exceeds the remaining cut length; choose shorter In/Out points.');return}
+  if(!remember())return;resize(clip,0,d);selected=i;head=offsetOf(current.plan.clips,i);dirty();drawClips();
+ });
+ for(const n of [row,meta,fit])n.dataset.cut='clip';card.append(meta,fit);
+ if(current.plan.tracks){const l=make('label','Opacity (0–100%)'),n=make('input');n.type='range';n.min=0;n.max=100;n.value=clip.opacity*100;n.onchange=()=>{if(remember()){clip.opacity=n.valueAsNumber/100;dirty();drawTimeline()}};l.dataset.cut='clip';l.append(n);card.append(l)}
+ const inputs={};
+ const timing=make('div');timing.className='timing';
+ for(const [key,label,min,max,step] of [['start','In (s)',0,36000,.1],['end','Out (s)',.1,36000,.1],['volume','Volume (0–100%)',0,100,5]]){
+  const l=make('label',label),n=make('input');n.type='number';if(key!=='volume')l.classList.add('clip-inout');n.min=min;n.max=max;n.step=key==='volume'?step:'any';inputs[key]=n;n.value=key==='volume'?clip[key]*100:clip[key];
+  n.onchange=()=>{if(!Number.isFinite(n.valueAsNumber)){n.value=key==='volume'?clip[key]*100:clip[key];return}if(!remember())return;clip[key]=key==='volume'?n.valueAsNumber/100:n.valueAsNumber;selected=i;dirty();drawTimeline();refreshClipBounds();drawAfter(()=>{drawAudio();drawText()})};l.append(n);timing.append(l);
+ }
+ const fadeRow=make('div');fadeRow.className='timing';
+ for(const [key,label] of [['fadeIn','Fade in from black (s)'],['fadeOut','Fade out to black (s)']]){
+  const l=make('label',label),n=make('input');n.type='number';n.min=0;n.max=MAX_FADE;n.step=.1;n.value=clip[key]??0;inputs[key]=n;
+  n.onchange=()=>{if(!Number.isFinite(n.valueAsNumber)||!remember()){n.value=clip[key]??0;return}clip.fadeIn??=0;clip.fadeOut??=0;clip[key]=n.valueAsNumber;selected=i;dirty();drawAfter(drawClips)};
+  l.append(n);fadeRow.append(l);
+ }
+ if(i<current.plan.clips.length-1){
+  const dip=btn('Dip to black into next clip',()=>{
+   const next=current.plan.clips[i+1],d=Math.min(.5,clipLength(clip)/2,clipLength(next)/2);
+   if(!remember())return;clip.fadeIn??=0;next.fadeOut??=0;
+   clip.fadeOut=Math.min(d,clipLength(clip)-clip.fadeIn);next.fadeIn=Math.min(d,clipLength(next)-next.fadeOut);
+   selected=i;head=offsetOf(current.plan.clips,i+1);dirty();drawClips();status('Dip to black added at the cut after clip '+(i+1)+'. Save edit to keep it.');
+  });
+  fadeRow.append(dip);
+ }
+ const trim=make('div');trim.className='trim-tools';trim.hidden=true;
+ const rail=make('div');rail.className='trim-rail';const window=make('div');window.className='trim-window';rail.append(window);trim.append(rail);
+ const controls=make('div');controls.className='trim-controls';trim.append(controls);
+ const range=(label,min)=>{const l=make('label',label+' '),out=make('output'),r=make('input');r.type='range';r.className='scrub';r.min=min;r.step='any';r.setAttribute('aria-label','Clip '+(i+1)+' '+label);l.append(out,r);controls.append(l);return [r,out]};
+ const [inRange,inLabel]=range('Trim In',0),[outRange,outLabel]=range('Trim Out',.1);
+ const item={clip,meta,warning,inputs,fit,card,index:i,trim,window,inRange,outRange,inLabel,outLabel};
+ const clampTrim=key=>{
+  const limit=Math.min(sourceLengths.get(clip.source),36000);
+  if(key==='in')inRange.value=String(Math.max(0,Math.min(inRange.valueAsNumber,outRange.valueAsNumber-.1)));
+  else outRange.value=String(Math.max(inRange.valueAsNumber+.1,Math.min(limit,outRange.valueAsNumber)));
+  trimDisplay(item,inRange.valueAsNumber,outRange.valueAsNumber);
+ };
+ inRange.oninput=()=>clampTrim('in');outRange.oninput=()=>clampTrim('out');
+ const commitTrim=key=>{
+  clampTrim(key);const start=inRange.valueAsNumber,end=outRange.valueAsNumber;
+  if(!Number.isFinite(start)||!Number.isFinite(end)||end-start<.1-1e-9||!remember())return;
+  clip.start=start;clip.end=end;inputs.start.value=start;inputs.end.value=end;
+  selected=i;head=offsetOf(current.plan.clips,i);dirty();drawTimeline();refreshClipBounds();drawAudio();drawText();
+  // Seek a paused frame near the adjusted boundary, without queuing a render.
+  if(!cutIssue()&&!checkingBounds())playSequence(head+(key==='out'?Math.max(0,clipLength(clip)-.025):0),false);
+ };
+ inRange.onchange=()=>commitTrim('in');outRange.onchange=()=>commitTrim('out');
+ timing.dataset.cut='clip';fadeRow.dataset.cut='fades';card.append(trim,timing,fadeRow,effectTools(clip,i),warning);list.append(card);clipRows.push(item);
+ if(assets.some(a=>a.source===clip.source))durationFor(clip.source);
+ });drawTimeline();refreshClipBounds();drawAudio();drawText()
+}
+// Change a clip's range. On a layered timeline, later clips on its track move along so they never overlap.
+function resize(clip,start,end){
+ const by=(end-start)/(clip.speed||1)-clipLength(clip),after=(clip.at??0)+clipLength(clip);
+ if(current.plan.tracks)for(const c of current.plan.clips)if(c!==clip&&c.track===clip.track&&c.at>=after-1e-4)c.at+=by;
+ clip.start=start;clip.end=end;
+}
+// Adding a video adds all of it, up to the 10-minute limit. Until its length is known the clip is one second long; if the
+// length can't be read, the page says so instead of quietly exporting that one second.
+const justAdded=new WeakSet(),stillShort=c=>justAdded.has(c)&&c.start===0&&c.end===1;
+const shortNote=()=>(current?.plan.clips||[]).some(c=>stillShort(c)&&sourceLengths.get(c.source)===null)?'Only the first second of a video is in this edit, because its length could not be read. Check the connection, then choose Refresh library in Media.':'';
+function fitAdded(source,d){
+ if(busy||!Number.isFinite(d)||d<.1)return;
+ const long=(current?.plan.clips||[]).filter(c=>c.source===source&&stillShort(c));
+ if(long.length){for(const c of long){resize(c,0,Math.min(d,Math.max(1,CUT_LIMIT+1-duration())));justAdded.delete(c)}vloFitted=null;dirty();drawClips()}
+}
+async function add(source){
+ if(busy)return;const asset=assets.find(a=>a.source===source),before=current;
+ if(asset&&scope()&&!await inProject([asset]))return;
+ if(busy||current!==before)return;if(!current){openNew()}
+ if(current.plan.clips.length>=12){status('This edit already has 12 clips.');return}
+ const player=$('player'),d=sourceLengths.get(source)??(previewSource===source?player.duration:NaN);
+ const room=CUT_LIMIT-duration();if(room<.1){status('This edit is already 10 minutes long. Trim or remove a clip first.');return}
+ const end=Math.min(room,Number.isFinite(d)?d:1);
+ if(end<.1){status('Source is too short.');return}
+ if(!remember())return;current.plan.clips.push({source,start:0,end,volume:1,...(current.plan.tracks?{at:duration(),track:current.plan.tracks.find(t=>!t.lock)?.id||current.plan.tracks[0].id,opacity:1}:{})});selected=current.plan.clips.length-1;if(!Number.isFinite(d))justAdded.add(current.plan.clips[selected]);head=offsetOf(current.plan.clips,selected);dirty();drawClips()
+ if(phone.matches)showTool('cut');   // on a phone, show the clip that was just added
+}
+// With friends or Casting open in this tab, show only that project's media and edits (project-bar.js vpScope).
+function scope(){
+ if(window.vpScope)return window.vpScope();
+ let id=null;try{id=new URLSearchParams(location.search).get('project')||sessionStorage.getItem('vpProject')}catch{}
+ return id?{loading:true,message:'Checking the project…'}:null
+}
+const inScope=(sc,a)=>a.make?sc.has('make',a.make):sc.take({id:a.take,scene:a.scene});
+// A new edit started before the project was known joins it as soon as it is (its undo steps too). An edit with work in it
+// otherwise keeps the project it was started in.
+let startedEarly=false;
+document.addEventListener('vp-scope',()=>{
+ if(primaryVlo&&current?.id===null&&(startedEarly||!current.plan.clips.length&&!changed)){
+  const project=activeProject();if(current.plan.projectId!==project){for(const step of [...undoStack,...redoStack])step.plan.projectId=project;current.plan.projectId=project;if(changed)dirty()}
+  if(!scope()?.loading)startedEarly=false;
+ }
+ drawAssets();drawSaved()});
+// Wait until the tab's project is known (project-bar.js sends vp-scope), at most 10 seconds.
+const projectKnown=()=>scope()?.loading?new Promise(ok=>{
+ const seen=()=>{if(!scope()?.loading)done()},timer=setTimeout(()=>done(),10000),done=()=>{clearTimeout(timer);document.removeEventListener('vp-scope',seen);ok()};
+ document.addEventListener('vp-scope',seen)}):Promise.resolve();
+// With friends: the Studio saves an edit only with that project's own videos. A take or cartoon made here but not added
+// yet is offered first, instead of failing when she saves.
+async function inProject(list){
+ const sc=scope();if(!primaryVlo||!sc||sc.loading||!window.vpAdd)return true;
+ const owner=a=>a.make?['make',a.make]:['take',a.take];
+ const out=[...new Map(list.filter(a=>!window.vpLinked(...owner(a))&&!(a.scene&&window.vpLinked('scene',a.scene))).map(a=>[owner(a).join(':'),a])).values()];
+ if(!out.length)return true;
+ if(!await askSure({title:'Add '+(out.length===1?`“${out[0].title}”`:out.length+' videos')+` to “${sc.title}”?`,body:'An edit in this project can only use videos that are part of it.',ok:'Add and use '+(out.length===1?'it':'them'),cancel:'Not now'}))return false;
+ for(const a of out)if(await window.vpAdd(...owner(a))!=='linked'){status(`“${a.title}” couldn’t be added to the project. The project bar at the top says why.`);return false}
+ return true;
+}
+function scopeNote(box,sc){if(sc)box.append(make('p',sc.loading?sc.message:`Showing only “${sc.title}”. Leave project to see everything.`))}
+function drawAssets(){
+ const list=$('assets');list.replaceChildren();
+ const sc=scope(),project=window.vpProjectId?.()||null,available=assets.filter(a=>!a.projectId||a.projectId===project),shown=sc?.loading?[]:sc?available.filter(a=>inScope(sc,a)):available;
+ scopeNote(list,sc);
+ if(!sc?.loading&&!shown.length)list.append(make('p',sc?'No videos in this project yet.':'No Studio videos yet. Upload a take or finish an animation first.'));
+ shown.forEach(a=>{const row=make('div');row.className='asset';row.append(make('b',a.title));const r=make('div');r.className='row';const download=make('a','Download source for CapCut');download.className='dl';download.href=media(a.source)+'?dl=1';r.append(btn('Preview',()=>showSource(a.source)),btn('Add to edit',()=>add(a.source)),download);row.append(r);list.append(row)})
+}
+function drawOutputs(){
+ const box=$('outputs');box.replaceChildren();
+ const item=saved.find(x=>x.id===current?.id);
+ if(!item?.exports?.length)return;
+ // Newest first. Each export says whether it was made from the saved edit as it is now: an export finished
+ // after further changes must not pass for the current cut.
+ box.append(make('h3','Finished exports'));
+ item.exports.forEach((p,i)=>{
+  const v=item.export_versions?.[p],note=make('p',(i?'':'Newest · ')+(v===item.revision?'Matches the saved edit.':v==null?'Made before export versions were recorded, so it may not match this edit.':'From an earlier version of this edit. Export again to include your latest changes.'));
+  note.className='quiet export-note';note.dataset.current=String(v===item.revision);
+  const a=make('a','Download creative MP4 / use in CapCut');a.href=media(p)+'?dl=1';const b=btn('Watch',()=>showSource(p));const row=make('div');row.className='row';row.append(b,a);box.append(note,row)})
+}
+function drawSaved(){
+ const box=$('saved');box.replaceChildren();
+ const sc=scope(),project=window.vpProjectId?.()||null,visible=sc?.loading?[]:sc?saved.filter(x=>sc.has('edit',x.id)||x.plan.projectId===sc.id):saved;
+ const shown=primaryVlo?visible.filter(x=>x.plan.schemaVersion===2&&(!project||x.plan.projectId===project||window.vpLinked?.('edit',x.id))):visible.filter(x=>!x.plan.schemaVersion);
+ const legacy=$('legacySaved');legacy.replaceChildren();
+ if(primaryVlo){
+  for(const item of visible.filter(x=>!x.plan.schemaVersion&&(!project||window.vpLinked?.('edit',x.id)))){
+   const row=make('div');row.className='asset';row.append(make('b',item.plan.title),make('p',item.plan.clips.length+' clips'),btn('Import a copy into Vlo',()=>importLegacy(item)));legacy.append(row);
+  }
+  if(!legacy.children.length)legacy.append(make('p','No earlier edits are available in this project.'));
+ }
+ scopeNote(box,sc);
+ if(!sc?.loading&&!shown.length)box.append(make('p',sc?'No saved edits in this project yet.':'No saved edits.'));
+ // Edits that use a take later reserved for casting are hidden, not deleted (owner decision). Only in the private
+ // Studio: a With friends or Casting window never mentions them.
+ if(!sc&&heldForCasting>0){const one=heldForCasting===1,n=make('p',(one?'1 saved edit is':heldForCasting+' saved edits are')+
+  ' hidden because '+(one?'it uses':'they use')+' a take that is now reserved for casting. Nothing was deleted.');n.className='quiet held-note';box.append(n)}
+ for(const item of shown){
+  const row=make('div');row.className='asset';
+  row.append(make('b',item.plan.title),make('p',item.plan.clips.length+' clips · '+item.plan.clips.reduce((n,c)=>n+clipLength(c),0).toFixed(1)+' s'));
+  const actions=make('div');actions.className='row';
+  const open=play=>{if(!busy)leaveThen(()=>{openSaved(item,!play);if(play){const opened=current;Promise.all([...opened.plan.clips.filter(c=>assets.some(a=>a.source===c.source)).map(c=>durationFor(c.source)),...tracksOf(mixPlan()).filter(t=>audioAssets.some(a=>a.source===t.source)).map(t=>audioDurationFor(t.source))]).then(()=>{if(current!==opened||changed||busy)return;const issue=cutIssue();if(issue){status(issue);return}playSequence()})}})};
+  actions.append(btn('Open edit',()=>open(false)),btn('Play saved edit',()=>open(true)));
+  actions.children[1].disabled=!item.plan.clips.length;row.append(actions);box.append(row)
+ }
+ drawOutputs()
+}
+let neuralJob=null,neuralTimer=null,neuralEdit=null,neuralJobs=[];
+const animationOptions=$('characterAnimation');
+const jobKey=id=>'vp.neural.'+id;
+function showNeuralJob(job){
+ neuralJob=job;$('animateStatus').textContent=job.message||({queued:'Animation queued on the Family Desktop.',review:'Animation ready for review.',accepted:'Accepted animation available.',failed:'Generation failed or timed out.',cancelled:'Generation cancelled.'}[job.state]||job.state);
+ $('animateStart').disabled=job.state==='queued';$('animateCancel').hidden=job.state!=='queued';$('animateAccept').hidden=!['review','accepted'].includes(job.state);$('animateRetry').hidden=true;
+ const video=$('animateReview');video.hidden=!job.source;if(job.source&&video.getAttribute('src')!==media(job.source))video.src=media(job.source);
+ if(job.state==='queued')neuralTimer=setTimeout(pollNeural,3000);
+}
+async function pollNeural(){
+ clearTimeout(neuralTimer);if(!neuralJob||neuralEdit!==current?.id)return;
+ try{const job=await request('/api/editor/neural/status',{job:neuralJob.id});if(neuralEdit===current?.id)showNeuralJob(job)}catch(error){$('animateStatus').textContent=error.message;$('animateRetry').hidden=false}
+}
+function restoreNeural(){
+ if(!primaryVlo||neuralEdit===current?.id)return;clearTimeout(neuralTimer);neuralEdit=current?.id;neuralJob=null;$('animateReview').hidden=true;$('animateAccept').hidden=true;$('animateCancel').hidden=true;$('animateStart').disabled=false;$('animateStatus').textContent='';
+ try{const recent=neuralJobs.filter(j=>j.edit===current?.id&&j.revision===current?.revision).sort((a,b)=>b.created-a.created)[0];const id=current?.id&&(localStorage.getItem(jobKey(current.id))||recent?.id);if(id){neuralJob={id};pollNeural()}}catch{}
+}
+animationOptions.ontoggle=async()=>{
+ if(!animationOptions.open)return;try{const r=await fetch('/api/library'),library=await r.json();if(!r.ok)throw Error('Library unavailable');
+ $('animateCharacter').replaceChildren(new Option('Choose a ready character',''),...library.characters.filter(c=>c.image&&(c.ready||c.family)).map(c=>new Option(c.name,c.key)));
+ $('animateBackground').replaceChildren(new Option('Simple background',''),...library.backgrounds.filter(b=>b.for==='cartoon').map(b=>new Option(b.name,b.file.split('?')[0])));
+ }catch(error){$('animateStatus').textContent=error.message}
+};
+$('animateRetry').onclick=pollNeural;
+$('animateStart').onclick=async()=>{
+ if(!current?.id||changed||selected<0||busy){$('animateStatus').textContent='Select a speech clip and save the edit first.';return}
+ const id=current.id;try{const job=await request('/api/editor/neural/start',{id,revision:current.revision,index:selected,character:$('animateCharacter').value,background:$('animateBackground').value});if(current?.id!==id)return;neuralEdit=id;localStorage.setItem(jobKey(id),job.id);showNeuralJob(job)}catch(error){$('animateStatus').textContent=error.message}
+};
+$('animateCancel').onclick=async()=>{if(neuralJob)try{clearTimeout(neuralTimer);showNeuralJob(await request('/api/editor/neural/cancel',{job:neuralJob.id}))}catch(error){$('animateStatus').textContent=error.message}};
+$('animateAccept').onclick=async()=>{
+ if(!neuralJob||!current?.id||current.id!==neuralEdit||changed||current.revision!==neuralJob.revision){$('animateStatus').textContent='Return to the saved source edit revision before accepting.';return}
+ if(!await askSure({title:'Use this animated shot?',body:'The original speech and video remain available. Undo restores the original clip.',ok:'Use animated shot'}))return;
+ try{const job=await request('/api/editor/neural/accept',{job:neuralJob.id}),data=await request('/api/editor');assets=data.assets;const clip=current.plan.clips[job.index];if(!clip||!remember())return;
+ current.plan.clips[job.index]={...clip,source:job.source,start:0,end:Math.min(job.duration,clip.end-clip.start)};selected=job.index;dirty();drawAssets();drawEditor();showNeuralJob(job);$('animateStatus').textContent='Animated shot applied. Save edit to keep it.';
+ }catch(error){$('animateStatus').textContent=error.message}
+};
+async function importLegacy(item){
+ if(busy)return;
+ leaveThen(async()=>{
+  if(!await askSure({title:'Import a separate Vlo copy?',body:'Your earlier edit and its exports stay available for review.',ok:'Import copy'}))return;
+  try{const imported=await request('/api/editor/import',{id:item.id,revision:item.revision,projectId:activeProject()});
+   saved=[...saved.filter(x=>x.id!==imported.id),imported];window.vpMade?.('edit',imported.id);openSaved(imported,false);drawSaved();$('legacyShelf').open=false;showTool('cut',false);status('Earlier edit imported into Vlo.');
+  }catch(error){status(error.message)}
+ });
+}
+// Phone layout: which tool shows, the status line in the action bar, and the bar kept above the Studio menu.
+const phone=globalThis.matchMedia?matchMedia('(max-width:710px)'):{matches:false,addEventListener(){}};
+const laptop=globalThis.matchMedia?matchMedia('(min-width:1000px) and (min-height:500px) and (hover:hover) and (pointer:fine)'):{matches:false,addEventListener(){}};
+const onLaptop=()=>primaryVlo&&laptop.matches;
+const statusSpot=$('status').nextElementSibling,all=sel=>document.querySelectorAll?[...document.querySelectorAll(sel)]:[];
+let tool='cut';try{tool=sessionStorage.getItem('vpEditTool')||'cut'}catch{}
+function layout(){
+ const body=document.body;if(!body?.classList)return;
+ const editing=!!current;body.classList.toggle('editing',editing);body.dataset.tool=tool;
+ const wide=editing&&onLaptop(),was=body.classList.contains('laptop');body.classList.toggle('laptop',wide);
+ if(wide)document.documentElement.style.setProperty('--head-h',document.querySelector('main').offsetTop+'px');
+ if(wide!==was)drawOverlay();if(wide!==was&&current)drawClips();   // redraws titles and sounds too
+ if(wide)for(const id of ['clipInspector','characterAnimation','shortcutHelp'])$(id).open=true;
+ foldTimeline();
+ for(const b of all('.tool-tabs button'))b.setAttribute('aria-pressed',String(b.dataset.show===tool));
+ const st=$('status'),bar=$('actionBar');
+ if(editing&&phone.matches){if(st.parentNode!==bar)bar.prepend?.(st)}else if(st.parentNode===bar)statusSpot.before(st);
+ const nav=document.querySelector?.('nav.vp-areas');
+ if(nav&&getComputedStyle(nav).position==='fixed')document.documentElement.style.setProperty('--nav-h',nav.offsetHeight+'px');
+}
+function showTool(name,scroll=true){
+ tool=name;try{sessionStorage.setItem('vpEditTool',name)}catch{}layout();keepPos();
+ if(onLaptop()&&current)window.scrollTo(0,0);
+ if(!scroll||!phone.matches||!current)return;
+ const first=all(`[data-tool~="${name}"]`).find(e=>e.offsetParent!==null);
+ if(first)window.scrollTo(0,Math.max(0,first.getBoundingClientRect().top+scrollY-$('previewCard').offsetHeight-8));
+}
+for(const b of all('.tool-tabs button'))b.onclick=()=>showTool(b.dataset.show);
+phone.addEventListener('change',layout);laptop.addEventListener('change',layout);globalThis.addEventListener?.('resize',layout);globalThis.addEventListener?.('load',layout);
+document.addEventListener?.('vp-scope',layout);
+if(globalThis.MutationObserver)new MutationObserver(layout).observe(document.documentElement,{attributes:true,attributeFilter:['data-look']});   // a look can change the menu's height
+// Open a saved edit: at its remembered clip and playhead (resume), or at the start.
+function openSaved(item,resume=true){
+ stopSequence();if(posTimer)savePos();current=structuredClone(item);changed=false;resetHistory(current.plan);
+ const p=resume?storedPos(current):null;selected=p?p.clip:current.plan.clips.length?0:-1;head=p?p.head:0;
+ if(primaryVlo)showTool('cut',false);else if(p?.tool&&document.querySelector?.(`.tool-tabs [data-show="${p.tool}"]`))showTool(p.tool,false);
+ drawEditor();$('vloRestore').hidden=!primaryVlo||!unsavedPlan();
+ status(p&&(p.clip>0||p.head>0)?`Saved edit opened where you left off: clip ${p.clip+1} of ${current.plan.clips.length}, ${p.head.toFixed(1)} s into the edit. Play from playhead to carry on.`:'Saved edit opened. Play sequence to review, or export a new MP4.');
+ if(!p)return;
+ const opened=current;   // show that frame once the clips' lengths are known
+ Promise.all(opened.plan.clips.filter(c=>assets.some(a=>a.source===c.source)).map(c=>durationFor(c.source))).then(()=>{
+  if(current!==opened||changed||busy||sequence||cutIssue()||checkingBounds())return;
+  const at=head,keep=$('status').textContent;playSequence(at,false);status(keep)});
+}
+// Home's "Pick up where you left off" (st_lastItem): a saved edit she has open.
+function rememberLast(){if(current?.id)try{localStorage.setItem('st_lastItem',JSON.stringify({kind:'edit',id:current.id,title:current.plan.title,at:Date.now()}))}catch{}}
+function drawEditor(){
+ $('editor').hidden=!current;layout();if(!current){sync();return}
+ rememberLast();restoreNeural();
+ titleRemembered=false;$('title').value=current.plan.title;$('format').value=current.plan.format;drawClips();drawOutputs()
+ document.dispatchEvent(new Event('vp-item'))
+}
+// What is on screen, for the optional project bar: the open edit once it has been saved.
+window.vpItem=()=>current?.id?{kind:'edit',ref:current.id}:null;
+function openNew(){if(busy)return;leaveThen(()=>{stopSequence();if(posTimer)savePos();current={id:null,revision:0,plan:{title:'Untitled edit',format:'vertical',clips:[],...(primaryVlo?{schemaVersion:2,projectId:activeProject()}:{})}};changed=false;startedEarly=!!scope()?.loading;resetHistory(null);drawEditor();showTool(onLaptop()?'media':'cut',false);
+ const kept=primaryVlo&&unsavedPlan();$('vloRestore').hidden=!kept?.clips.length;status(kept?.clips.length?'Your last new edit wasn’t saved. Choose Restore unsaved changes to bring it back, or add videos to start again.':'Add videos to start an edit.')})}
+let loadFailed=false;   // the Studio didn't answer: say that, instead of looking like an empty, new page
+async function load(){
+ if(busy)return;stopSequence();try{const data=await request('/api/editor');loadFailed=false;assets=data.assets;audioAssets=data.audioAssets||[];places=data.places||[];saved=data.edits;neuralJobs=data.animations||[];if(primaryVlo)animationOptions.hidden=!data.neuralAvailable&&!neuralJobs.length;heldForCasting=Number(data.held_for_casting)||0;audioLengths.clear();audioPending.clear();sourceLengths.clear();pendingLengths.clear();thumbCache.clear();thumbPending.clear();drawAssets();drawSaved();drawClips();status(changed?'Unsaved changes — choose Save edit.':'')}catch(e){loadFailed=true;status('Your edits and videos couldn’t be loaded: the Studio didn’t answer. They are safe. Check the Wi-Fi, then choose Refresh saved edits.')}
+ sync()
+}
+let titleRemembered=false;
+$('title').onfocus=()=>{titleRemembered=false};
+$('title').oninput=()=>{if(!titleRemembered){if(!remember())return;titleRemembered=true}current.plan.title=$('title').value;dirty()};
+$('format').onchange=()=>{if(!remember())return;current.plan.format=$('format').value;dirty()};
+$('dialogueVolume').onchange=()=>{const v=$('dialogueVolume').valueAsNumber;if(!Number.isFinite(v)||v<0||v>100||!remember()){drawAudio();return}ensureMix().dialogue=v/100;dirty();drawAudio()};
+let soundKind='music';
+for(const b of document.querySelectorAll?.('[data-own-sound]')||[])b.onclick=()=>{soundKind=b.dataset.ownSound;$('soundFile').value='';$('soundFile').click()};
+$('soundFile').onchange=async()=>{
+ const file=$('soundFile').files[0],kind=soundKind;if(!file)return;
+ if(file.size>60*1024*1024)return status('That sound file is too big (up to 60 MB).');
+ status('Sending '+file.name+'…');
+ try{
+  const r=await fetch('/api/editor/sound?'+new URLSearchParams({kind,name:file.name}),{method:'POST',headers:{'X-Studio-Editor':'1'},body:file}),got=await r.json().catch(()=>({}));if(!r.ok)throw Error(got.error||'The file didn’t arrive.');
+  audioAssets=got.audioAssets;if(current){drawAudio();$(kind+'Choice').value=got.source;sync()}
+  status((got.known?'You already have that one. ':'')+(kind==='music'?'Your music is ready.':'Your sound is ready.')+' Press Add at playhead to put it in. Only share a film with music you’re allowed to use.');
+ }catch(e){status('That sound wasn’t added: '+e.message)}
+};
+$('listenMusic').onclick=()=>listenAudio('music');$('listenEffect').onclick=()=>listenAudio('effects');
+$('addMusic').onclick=()=>addAudio('music');$('addTitle').onclick=()=>addText('title');$('addCaption').onclick=()=>addText('caption');$('addCredits').onclick=()=>addText('credits');$('addEffect').onclick=()=>addAudio('effects');
+// A timeline change that can't be used is dropped first; the cut itself never had it.
+$('undo').onclick=()=>{if(vloDraft){sendVloCut();status(changed?'Unsaved changes — choose Save edit.':'Matches saved edit.');sync();return}restoreHistory(undoStack,redoStack)};
+$('redo').onclick=()=>restoreHistory(redoStack,undoStack);
+$('split').onclick=splitAtHead;
+$('playhead').oninput=()=>{if(busy)return;scrubbing=true;if(sequence)stopSequence();if(current.plan.tracks){updateHead($('playhead').valueAsNumber);return}const point=locate(current.plan.clips,$('playhead').valueAsNumber);if(point)updateHead(point.time,point.index)};
+$('playhead').onchange=()=>{scrubbing=false;if(!busy&&!cutIssue()&&!checkingBounds())playSequence(head,false)};
+$('playFromHead').onclick=()=>playSequence(head,true);
+async function togglePreview(){
+ const card=$('previewCard'),button=$('expandPreview');
+ if(document.fullscreenElement){await document.exitFullscreen();return}
+ if(card.classList.contains('expanded')){card.classList.remove('expanded');button.textContent='Full-screen preview';return}
+ if(card.requestFullscreen){try{await card.requestFullscreen();return}catch(e){}}
+ card.classList.add('expanded');button.textContent='Exit full-screen preview';
+}
+$('expandPreview').onclick=()=>togglePreview().catch(()=>status('Full-screen preview unavailable.'));
+window.addEventListener('resize',()=>{if(document.body.classList.contains('laptop'))document.documentElement.style.setProperty('--head-h',document.querySelector('main').offsetTop+'px');drawOverlay()});     // also when the bar with the jobs gets taller or goes away
+document.addEventListener('fullscreenchange',()=>{drawOverlay();$('expandPreview').textContent=document.fullscreenElement?'Exit full-screen preview':'Full-screen preview'});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('previewCard').classList.contains('expanded'))togglePreview()});
+
+// Laptop editing keys, here and inside the timeline's frame. Off everywhere the laptop layout is off.
+let copied=null,byPointer=false,stepTimer=null,stepAt=0;
+const allowed=()=>!!current&&!busy&&!cutIssue()&&!checkingBounds();
+// The clip highlighted in the timeline; the preview's own clip can differ while it plays.
+function pickedClip(){
+ let id;try{id=vloFrame.contentWindow.timeline.getState().selectedClipIds[0]}catch{}
+ const i=vloBaseline===vloPlanKey()?vloClips.findIndex(c=>c.id===id):-1;return i>=0?i:selected;
+}
+// Put a copy straight after a clip. Later clips on that track move along only as far as they must.
+async function placeCopy(from,done){
+ const drafted=vloDraft;if(drafted&&!await applyVloDraft())return;
+ const at=drafted?selected:pickedClip(),clip=from||current?.plan.clips[at];
+ if(!current||busy||!clip)return status('Choose a clip in the timeline first.');
+ const {clips,tracks}=hasEffects(clip)?asLayers(current.plan):current.plan,after=clips[at],length=clipLength(clip);
+ if(clips.length>=12)return status('This edit already has 12 clips.');
+ if(!assets.some(a=>a.source===clip.source))return status('That clip’s video isn’t available here.');
+ const copy=structuredClone(clip);delete copy.at;delete copy.track;delete copy.opacity;delete copy.crossfade;delete copy.join;let next;
+ if(tracks){
+  const track=tracks.find(t=>t.id===after?.track)||tracks.find(t=>!t.lock);
+  if(!track||track.lock)return status('That track is locked.');
+  Object.assign(copy,{at:after?after.at+clipLength(after):0,track:track.id,opacity:clip.opacity??1});
+  const later=clips.filter(c=>c!==after&&c.track===track.id&&c.at>=copy.at-1e-4),push=Math.max(0,copy.at+length-Math.min(...later.map(c=>c.at)));
+  next=[...clips.map(c=>later.includes(c)?{...c,at:c.at+push}:c),copy].sort((a,b)=>a.at-b.at);
+ }else{next=[...clips];next.splice(after?at+1:next.length,0,copy)}
+ const total=tracks?Math.max(...next.map(c=>c.at+clipLength(c))):duration()+length;
+ if(total>CUT_LIMIT+1e-9)return status('That would make the edit longer than 10 minutes. Trim or remove a clip first.');
+ if(!remember())return;
+ current.plan.clips=next;if(tracks)current.plan.tracks=tracks;selected=next.indexOf(copy);head=offsetOf(next,selected);dirty();drawClips();if(allowed())playSequence(head,false);
+ status(done+' Save edit to keep the change.');
+}
+function togglePlay(){
+ const video=$('player');
+ if(!sequence&&previewSource){video.paused?video.play().catch(()=>{}):video.pause();return}
+ if(sequence?.layered?sequence.playing:sequence&&!video.paused){if(sequence.layered)playSequence(head,false);else video.pause();return}
+ if(allowed())playSequence(head>=duration()-.03?0:head,true);
+}
+function moveHead(to){
+ if(!allowed()||!current.plan.clips.length)return;
+ if(sequence?.layered?sequence.playing:!$('player').paused)stopSequence();
+ stepAt=Math.max(0,Math.min(duration(),to));
+ updateHead(stepAt,current.plan.tracks?undefined:locate(current.plan.clips,stepAt).index);
+ clearTimeout(stepTimer);stepTimer=setTimeout(()=>{stepTimer=null;if(allowed())playSequence(stepAt,false)},90);
+}
+function splitSelected(){
+ const button=vloFrame.contentDocument?.querySelector('[aria-label="Split Clip (Cut)"]');
+ if(button&&!button.disabled)button.click();else status('Choose a clip and put the playhead inside it to split.');
+}
+const press=id=>{if(!$(id).disabled)$(id).click()};
+// True when the key was used, so the browser doesn't act on it as well.
+function editKey(e){
+ if(!document.body.classList.contains('laptop')||!current||e.altKey||e.isComposing||document.querySelector('dialog[open]'))return false;
+ const ctrl=e.ctrlKey||e.metaKey,key=e.key.length===1?e.key.toLowerCase():e.key,on=e.target?.closest?e.target:null;
+ const typing=!!on?.closest('textarea,select,input:not([type=range]):not([type=checkbox]),[contenteditable=""],[contenteditable=true]');
+ if(ctrl&&!e.shiftKey&&key==='s'){if(!e.repeat){if(typing)on.blur();press('save')}return true}
+ if(typing)return false;
+ const step={ArrowLeft:-1,ArrowRight:1,Home:-Infinity,End:Infinity}[key];
+ // A control reached with Tab keeps its own keys. One that was only clicked doesn't, or Space would press it again.
+ if(!byPointer&&(key===' '||step)&&on?.closest('button,a,summary,input,video,audio,[role=button],[role=slider]'))return false;
+ const watching=document.fullscreenElement||$('previewCard').classList.contains('expanded');
+ if(!ctrl&&key===' '&&!e.shiftKey){if(!e.repeat)togglePlay();return true}
+ if(!ctrl&&step){moveHead((stepTimer?stepAt:head)+(e.shiftKey?step:step/30));return true}
+ if(watching)return false;
+ if(ctrl){
+  if(key==='z'){press(e.shiftKey?'redo':'undo');return true}
+  if(e.shiftKey)return false;
+  if(key==='y'){press('redo');return true}
+  if(key==='d'){if(!e.repeat)placeCopy(null,'Clip duplicated.');return true}
+  if(key==='c'){const clip=current.plan.clips[pickedClip()];if(e.repeat||!clip||String(getSelection()))return false;copied=structuredClone(clip);status('Clip copied. Press Ctrl+V to paste it after the selected clip.');return true}
+  if(key==='v'){if(!copied)return false;if(!e.repeat)placeCopy(copied,'Clip pasted.');return true}
+  return false;
+ }
+ if(e.shiftKey)return false;
+ if(key==='s'){if(!e.repeat)splitSelected();return true}
+ if(key==='m'){if(!e.repeat)addMarker();return true}
+ if(key==='Delete'||key==='Backspace'){if(!e.repeat&&!busy)vloSend('studio-vlo-command',{revision:vloVersion,command:'remove'});return true}
+ return false;
+}
+function watchKeys(view){
+ view.addEventListener('pointerdown',()=>{byPointer=true},true);
+ view.addEventListener('keydown',e=>{if(e.key==='Tab')byPointer=false;else if(editKey(e)){e.preventDefault();e.stopPropagation()}},true);
+}
+watchKeys(window);
+$('duplicateClip').onclick=()=>placeCopy(null,'Clip duplicated.');
+
+$('new').onclick=openNew;$('refresh').onclick=load;$('reload').onclick=load;
+// Hand-off from a take or a finished cartoon (/edit?source=…): a new edit that starts with the whole video. From a project
+// (/edit?project=…&take=…&make=…): a new edit with each of those, in that order, as far as the clip and length limits allow.
+// Casting originals aren't in the media list, so they are refused here as everywhere else in Studio Edit.
+async function startFrom(){
+ let want=null,edit=null,film=false,items=[];try{const q=new URLSearchParams(location.search);want=q.get('source');edit=q.get('edit');film=q.has('film');items=[...q].filter(([k,v])=>(k==='take'||k==='make')&&v)}catch{}
+ if(want||edit||items.length)await projectKnown();
+ if(edit){   // /edit?edit=<id> from Home's "Pick up where you left off": open that saved edit
+  const q=new URLSearchParams(location.search);q.delete('edit');q.delete('film');history.replaceState(null,'',location.pathname+(String(q)?'?'+q:'')+location.hash);
+  const item=saved.find(x=>x.id===edit),sc=scope();
+  if(!item||(sc&&!sc.loading&&!sc.has('edit',item.id))){status('That edit isn’t available here. Choose one under Saved edits.');return}
+  if(primaryVlo&&!item.plan.schemaVersion){$('legacyShelf').open=true;status('That earlier edit is available under Earlier edits. Import a copy to continue in Vlo.');return}
+  if(primaryVlo&&item.plan.projectId&&window.vpProjectId?.()&&item.plan.projectId!==window.vpProjectId())return status('That edit belongs to another project.');
+  openSaved(item);
+  if(film&&item.exports?.length){showTool('edits',false);$('outputs').scrollIntoView({block:'center'});status('Your film is ready: watch it or download it under Finished exports.')}   // from “Ready: Film … Open it”
+  return
+ }
+ if(!want&&!items.length){if(primaryVlo&&!loadFailed)openNew();return}
+ if(loadFailed)return;   // the address stays, so a reload tries again
+ history.replaceState(null,'',location.pathname+location.hash);   // once: a reload doesn't start another edit
+ const sc=scope(),usable=a=>a&&!(sc&&!sc.loading&&!inScope(sc,a));
+ // A take's own recording comes before its virtual-set versions in the media list.
+ const found=want?[assets.find(x=>x.source===want)]:items.map(([k,id])=>assets.find(a=>a[k]===id&&!a.projectId));
+ let list=found.filter(usable);const refused=found.length-list.length;
+ if(!list.length){
+  if(!want)openNew();
+  status(want?'That video can’t be used in an edit here. Casting originals stay as they are; choose another video below.':'Those videos can’t be used in an edit here. Casting originals stay as they are, and a cartoon has to be finished first.');return}
+ if(!await inProject(list)){openNew();return}
+ openNew();if(!current||current.id!==null||current.plan.clips.length)return;
+ const opened=current;
+ if(primaryVlo&&unsavedPlan()?.clips.length&&!await askSure({title:'Start a new edit?',body:'An earlier new edit wasn’t saved. Starting this one replaces it.',ok:'Start the new edit',cancel:'Bring back the unsaved one'})){
+  if(current===opened)$('vloRestore').onclick();return}
+ if(current!==opened)return;
+ const over=Math.max(0,list.length-12);list=list.slice(0,12);
+ if(list.length>1)status(`Loading ${list.length} videos…`);
+ const lengths=await Promise.all(list.map(a=>durationFor(a.source)));
+ if(current!==opened||busy)return;
+ let left=over,cut=false,used=0;
+ list.forEach((a,i)=>{
+  const d=lengths[i],known=Number.isFinite(d)&&d>=.1,room=want?36000:CUT_LIMIT-duration();
+  if(room<.1){left++;return}
+  const clip={source:a.source,start:0,end:known?Math.min(d,room):Math.min(1,room),volume:1};if(known&&d>room)cut=true;
+  current.plan.clips.push(clip);used++;if(!Number.isFinite(d))justAdded.add(clip);
+ });
+ const project=window.vpProjectId?.()&&document.querySelector('.vp-pbar b')?.textContent;
+ current.plan.title=((list.length>1&&project)||list[0].title).trim().slice(0,80)||'Untitled edit';
+ selected=0;head=0;dirty();drawEditor();
+ status((list.length>1?`New edit started with ${used} videos, in order.`:`New edit started with “${list[0].title}”.`)
+  +(cut?' The last one was shortened to fit the 10-minute limit.':'')+(left?` ${left} didn’t fit (12 clips and 10 minutes at most).`:'')+(refused?` ${refused} can’t be used here.`:'')
+  +' Trim it, add titles and sound, then choose Save edit.');
+}
+$('playSequence').onclick=()=>playSequence();$('stopSequence').onclick=()=>stopSequence('Sequence preview stopped.');
+$('save').onclick=async()=>{
+ clearTimeout(autoTimer);if(autosaving){await autosaving;if(!changed&&!vloDraft)return}
+ if(vloDraft&&!await applyVloDraft())return;
+ if(!current||busy||cutIssue()||checkingBounds())return;if(primaryVlo&&!current.id&&current.plan.projectId===null&&scope()?.loading){status('The project couldn’t be checked yet, so this new edit isn’t saved. It is kept on this device. Check the Wi-Fi, reload the page, then choose Restore unsaved changes.');return}if(sequence)stopSequence();busy=true;sync();
+ try{const fresh=!current.id,kept=vloDraftKey();current=await request('/api/editor/save',{id:current.id,revision:current.revision,plan:current.plan});if(fresh)window.vpMade?.('edit',current.id);changed=false;baseline=planKey(current.plan);if(kept)try{localStorage.removeItem(kept)}catch{};vloFitted=current;$('vloRestore').hidden=true;status('Edit saved.');const previous=saved.find(x=>x.id===current.id);saved=[...saved.filter(x=>x.id!==current.id),{...current,exports:previous?.exports||[],export_versions:previous?.export_versions||{}}];drawEditor();drawSaved()}catch(e){status(e.message)}finally{busy=false;sync()}
+};
+// Follow a queued export and bring the finished film into this page, whatever she is doing meanwhile.
+const watching=new Set();
+async function watchExport(job,edit){
+ if(watching.has(job))return;watching.add(job);let missing=0;
+ const say=m=>{if(current?.id===edit)status(m)};
+ for(let n=0;n<2160;n++){                                  // up to three hours, every 5 s
+  await new Promise(r=>setTimeout(r,5000));
+  let here;try{const r=await fetch('/api/jobs');if(!r.ok)continue;here=(await r.json()).here}catch{continue}
+  if(!here)continue;
+  const has=k=>(here[k]||[]).find(j=>j.id===job),failed=has('failed');
+  if(failed){say('The export didn’t finish. '+[failed.plain||failed.error,failed.hint].filter(Boolean).join(' '));break}
+  if(!has('done')){if(has('waiting')||has('running')||++missing<3)continue}
+  if(busy)continue;
+  try{const data=await request('/api/editor');saved=data.edits;drawSaved()}catch{continue}
+  say(saved.find(x=>x.id===edit)?.exports?.length?'Your film is ready. Find it under Finished exports in Edits.'+(changed?' You also have unsaved changes.':''):'The export is no longer in the queue. Check Home for details.');break;
+ }
+ watching.delete(job);
+}
+const spoken=s=>s<60?(+s.toFixed(1))+(s.toFixed(1)==='1.0'?' second':' seconds'):Math.floor(Math.round(s)/60)+' min '+Math.round(s)%60+' s';
+$('export').onclick=async()=>{
+ if(!current?.id||changed||busy||cutIssue()||checkingBounds())return;
+ if(!await askSure({title:'Make an MP4 of this edit?',body:'The film will be '+spoken(duration())+' long.'+(duration()<1?' That is less than a second: if you expected more, cancel, open Clip properties and choose Use full source.':'')+' A new creative MP4 export of this saved edit is queued.',ok:'Queue export'}))return;
+ busy=true;sync();try{const job=await request('/api/editor/export',{id:current.id,revision:current.revision});status(job.where==='sandbox'?'Synthetic export finished. Refresh saved edits to watch or download.':'Export requested. You can keep working: this page says when your film is ready.');if(job.where!=='sandbox'&&job.id)watchExport(job.id,current.id)}catch(e){status(e.message)}finally{busy=false;sync()}
+};
+window.addEventListener('beforeunload',e=>{if(changed||busy){e.preventDefault();e.returnValue=true}});
+await loadVloMode();
+await load();
+await startFrom();
+</script><script src="/project-bar.js"></script></body></html>

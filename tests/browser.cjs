@@ -1,0 +1,170 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict');
+(async()=>{
+ const browser=await chromium.launch({channel:'chrome',headless:true});
+ try{
+ const base='http://127.0.0.1:'+process.argv[2], errors=[];
+ async function open(width){
+  const p=await browser.newPage({viewport:{width,height:820}});
+  p.on('pageerror',e=>{console.error(e.message);errors.push(e.message)});
+  p.setDefaultTimeout(5000);
+  await p.route('**/*',r=>r.request().url().startsWith(base+'/')?r.continue():r.abort());
+  await p.goto(base+'/academy#module-1');
+  await p.waitForSelector('#module-1 textarea');
+  assert.equal(await p.locator('details.module').count(),12);
+  assert.equal(await p.locator('details.module h3').filter({hasText:'Lesson 2'}).count(),12);
+  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  return p;
+ }
+ async function checkReading(p){
+   assert.equal(await p.locator('.lesson-text').count(),12);
+   const links=await p.locator('details.module a[href^="https:"]').evaluateAll(anchors=>anchors.map(a=>[a.href,a.textContent]));
+   assert.equal(links.length,10);
+   assert.equal(new Set(links.map(([url])=>url)).size,8);
+   assert(links.every(([,title])=>title.startsWith('Optional reading')));
+   for(const text of await p.locator('.lesson-text').allTextContents())assert(text.length>85);
+ }
+ const offline=await browser.newPage();
+ offline.on('pageerror',e=>errors.push(e.message));
+ await offline.context().setOffline(true);
+ await offline.goto(require('node:url').pathToFileURL(require('node:path').resolve(__dirname,'../setup-kit/Home Acting and Production Studio Academy.html')).href);
+ await checkReading(offline);
+ await offline.locator('details.module summary').last().click();
+ assert(await offline.locator('.lesson-text').last().isVisible());
+ await offline.close();
+ const a=await open(390), b=await open(1280);
+ await checkReading(a);
+ const req=a.request;
+ for(const endpoint of ['/academy','/api/academy']){
+   const res=await req.get(base+endpoint,{headers:{'X-Deny':'1'},maxRedirects:0});
+   assert(res.status()>=300);
+ }
+ assert((await req.post(base+'/api/academy',{headers:{'X-Deny':'1'},data:{}})).status()>=300);
+ assert.equal((await req.post(base+'/api/academy',{data:{}})).status(),400);
+ const note='#module-1 textarea';
+ await a.locator(note).first().fill('Pause here');
+ await a.locator('#module-1 button').filter({hasText:'Link studio work'}).first().click();
+ await a.locator('#module-1 select[aria-label="Choose work to link"]').first().selectOption('take/demo');
+ await a.waitForSelector('#sync:text("Saved to studio")');
+ assert.equal(await a.locator('#work a[href="/#take/demo"]').count(),1);
+ // Finished edits can be evidence, and links open the right Studio page under the name the menu uses.
+ const second=a.locator('#module-7 fieldset').first();
+ await a.locator('#module-7 > summary').click();
+ await second.locator('button').filter({hasText:'Link studio work'}).click();
+ await second.locator('select[aria-label="Choose work to link"]').selectOption('edit/'+'a'.repeat(32));
+ await a.waitForSelector('#sync:text("Saved to studio")');
+ assert.equal(await a.locator('#work a[href="/edit?edit='+'a'.repeat(32)+'"]').count(),1);
+ assert.equal(await a.locator('#module-7 a[href="/edit"]').textContent(),'Open Studio Edit');
+ assert.equal(await a.locator('#module-2 a[href="/#make"]').textContent(),'Open Cartoons');
+ assert.equal(await a.locator('#module-10 a[href="/projects"]').textContent(),'Open Projects');
+ assert.equal(await a.locator('#workshop-portfolio a[href="/projects"]').textContent(),'Open Projects');
+ assert.equal(await a.locator('a[href*="undefined"],a:text("undefined")').count(),0);
+ await b.locator(note).first().fill('Different edit');
+ // Both tabs wrote in the same note: both versions are kept, here and after a reload.
+ await b.waitForSelector('#sync:text("Saved to studio")');
+ assert.match(await b.locator(note).first().inputValue(),/Pause here[\s\S]*Different edit/);
+ await b.reload();
+ await b.waitForSelector(note);
+ assert.match(await b.locator(note).first().inputValue(),/Pause here[\s\S]*Different edit/);
+ await b.route('**/api/academy',r=>r.abort(),{times:1});
+ await b.locator(note).first().fill('Retry me');
+ await b.click('#retry');
+ await b.waitForSelector('#sync:text("Saved to studio")');
+ const download=b.waitForEvent('download');
+ await b.click('#export');
+ const backup=await (await download).path();
+ await b.locator(note).first().fill('New version');
+ await b.waitForSelector('#sync:text("Saved to studio")');
+ b.once('dialog',d=>d.accept());
+ await b.setInputFiles('#import',backup); await b.waitForSelector('#action:text("Backup loaded")');
+ await b.waitForSelector('#sync:text("Saved to studio")');
+ await b.reload();
+ await b.waitForSelector(note);
+ assert.equal(await b.locator(note).first().inputValue(),'Retry me');
+ assert.deepEqual(errors,[]);
+ const studio=await browser.newPage({viewport:{width:360,height:800}});
+ studio.setDefaultTimeout(5000);
+ studio.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
+ await studio.route('**/*',r=>{
+   const u=new URL(r.request().url());
+   if(u.origin!==base)return r.abort();
+   if(['/api/voices','/api/jobs','/api/settings'].includes(u.pathname))
+     return r.fulfill({json:u.pathname==='/api/voices'?[]:{}});
+   return r.continue();
+ });
+ await studio.goto(base+'/');
+ await studio.waitForSelector('#learnStatus:text("of 12 modules")');
+ assert.equal(await studio.locator('nav a').count(),8);
+ assert(await studio.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ await studio.evaluate(()=>{
+   document.getElementById('pjBoard').hidden=false;
+   document.body.append(document.getElementById('pjBoard'));
+ });
+ const html=await (await req.get(base+'/')).text();
+ const preview=html.slice(html.indexOf("$('listenBoard').onclick"),html.indexOf("function paintBoardVoices()"));
+ await studio.evaluate(code=>{
+  const pj={shotlist:[{lines:[{text:'Scene one'}]},{lines:[],prompt:'Sunrise'}]};
+  const bdDirty=false,bdSaving=false,recording=null,$=id=>document.getElementById(id);
+  eval(code);
+ },preview);
+ await studio.click('#listenBoard');
+ await studio.waitForSelector('#roughLine:text("Scene one")');
+ await studio.click('#roughNext');
+ await studio.waitForSelector('#roughLine:text("Sunrise")');
+ await studio.click('#endRough');
+ assert.deepEqual(errors,[]);
+
+ const script='INT. HOME - DAY\nMAYA (quietly): Wait!\nMAX: Okay.\n\nEXT. PARK - DAY\nMAYA\nWe made it.';
+ await studio.reload();
+ await studio.click('nav [data-place="takes"]');
+ await studio.click('[data-script="takes"]');
+ await studio.setInputFiles('#scriptFile',{name:'Story.fountain',mimeType:'text/plain',buffer:Buffer.from(script)});
+ await studio.waitForSelector('#scriptStatus:text("3 dialogue lines")');
+ await studio.selectOption('#scriptCast select','MAX');
+ await studio.click('#scriptCommit');
+ await studio.waitForSelector('#scriptDialog',{state:'hidden'});
+ await studio.waitForFunction(()=>document.querySelector('#takeScene')?.selectedOptions[0]?.text==='Story');
+ const sid=await studio.inputValue('#takeScene');
+ const stored=await (await req.get(base+'/api/scenes/'+sid)).json();
+ assert.equal(stored.me,'MAX');
+ assert.equal(stored.text,script);
+ await studio.route('**/api/prepare',r=>r.fulfill({json:{available:true,total:1,ready:1,failed:0}}));
+ await studio.route('**/api/voices',r=>r.fulfill({json:[{id:'q:aiden',name:'Aiden',natural:true},{id:'am_michael',name:'Michael',natural:false}]}));
+ await studio.goto(base+'/#scene/'+sid);
+ await studio.reload();
+ const assigned=studio.locator('#cast select[data-c="MAYA"]');
+ await assigned.waitFor({timeout:5000});
+ assert.equal(await assigned.inputValue(),'am_michael');
+ const savedVoice=studio.waitForResponse(r=>r.url().includes('/api/scenes')&&r.request().method()==='POST',{timeout:5000});
+ await assigned.selectOption('q:aiden');
+ await savedVoice;
+ await studio.reload();
+ assert.equal(await assigned.inputValue({timeout:5000}),'q:aiden');
+ console.log('PASS fresh quick and retained natural voice');
+ await studio.click('nav [data-place="make"]');
+ await studio.click('[data-script="make"]');
+ await studio.selectOption('#scriptSaved',sid);
+ await studio.waitForSelector('#scriptStatus:text("2 shots")');
+ await studio.selectOption('#scriptPart','1');
+ await studio.waitForSelector('#scriptStatus:text("1 dialogue")');
+ await studio.selectOption('#scriptPart','-1');
+ await studio.waitForSelector('#scriptStatus:text("2 shots")');
+ await studio.locator('#scriptCast select').first().selectOption('performer');
+ await studio.locator('#scriptCast select').last().selectOption('river');
+ await studio.click('#scriptCommit');
+ await studio.waitForURL('**/#project/story_*');
+ await studio.waitForSelector('#sbShots .sbshot');
+ assert.equal(await studio.locator('#sbShots .sbshot').count(),2);
+ const info=await (await req.get(base+'/api/make/'+studio.url().split('/').pop())).json();
+ assert.equal(info.mine_lines,2);
+ assert.equal(info.source,script);
+ assert.deepEqual(info.roles,{MAYA:'performer',MAX:'river'});
+ assert.equal(await studio.locator('#storyText').textContent(),script);
+ assert.equal(info.shotlist[0].lines[0].note,'quietly');
+ assert.equal(info.shotlist[1].draw,'EXT. PARK - DAY');
+ assert.deepEqual(errors,[]);
+ console.log('PASS file to selected take and saved scene to storyboard');
+ const home=await req.get(base+'/');
+ assert((await home.text()).includes('href="/academy"'));
+ console.log('PASS desktop + mobile, authorization gates, shared work, conflict, retry, backup, portfolio');
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

@@ -1,0 +1,166 @@
+{
+ "1": {
+  "class_type": "LoadVideo",
+  "inputs": {
+   "file": "vp_plate.mp4"
+  },
+  "_meta": {
+   "title": "2x plate segment"
+  }
+ },
+ "2": {
+  "class_type": "GetVideoComponents",
+  "inputs": {
+   "video": [
+    "1",
+    0
+   ]
+  }
+ },
+ "3": {
+  "class_type": "LoadVideo",
+  "inputs": {
+   "file": "vp_matte.mp4"
+  },
+  "_meta": {
+   "title": "Matte segment"
+  }
+ },
+ "4": {
+  "class_type": "GetVideoComponents",
+  "inputs": {
+   "video": [
+    "3",
+    0
+   ]
+  }
+ },
+ "5": {
+  "class_type": "ImageToMask",
+  "inputs": {
+   "image": [
+    "4",
+    0
+   ],
+   "channel": "red"
+  }
+ },
+ "6": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "vp_bg.png"
+  },
+  "_meta": {
+   "title": "New background"
+  }
+ },
+ "7": {
+  "class_type": "GetImageSize",
+  "inputs": {
+   "image": [
+    "2",
+    0
+   ]
+  }
+ },
+ "8": {
+  "class_type": "ImageScale",
+  "inputs": {
+   "image": [
+    "6",
+    0
+   ],
+   "upscale_method": "lanczos",
+   "width": [
+    "7",
+    0
+   ],
+   "height": [
+    "7",
+    1
+   ],
+   "crop": "center"
+  }
+ },
+ "9": {
+  "class_type": "RepeatImageBatch",
+  "inputs": {
+   "image": [
+    "8",
+    0
+   ],
+   "amount": [
+    "7",
+    2
+   ]
+  }
+ },
+ "10": {
+  "class_type": "ColorTransfer",
+  "inputs": {
+   "image_target": [
+    "2",
+    0
+   ],
+   "image_ref": [
+    "8",
+    0
+   ],
+   "method": "reinhard_lab",
+   "source_stats": "per_frame",
+   "strength": 0.15
+  },
+  "_meta": {
+   "title": "Harmonize her colour toward the background (strength)"
+  }
+ },
+ "11": {
+  "class_type": "ImageCompositeMasked",
+  "inputs": {
+   "destination": [
+    "9",
+    0
+   ],
+   "source": [
+    "10",
+    0
+   ],
+   "x": 0,
+   "y": 0,
+   "resize_source": false,
+   "mask": [
+    "5",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Composite"
+  }
+ },
+ "12": {
+  "class_type": "CreateVideo",
+  "inputs": {
+   "images": [
+    "11",
+    0
+   ],
+   "fps": [
+    "2",
+    2
+   ]
+  }
+ },
+ "13": {
+  "class_type": "SaveVideo",
+  "inputs": {
+   "video": [
+    "12",
+    0
+   ],
+   "filename_prefix": "vp/take/bgswap",
+   "format": "auto",
+   "format.codec": "auto",
+   "codec": "auto"
+  }
+ }
+}
